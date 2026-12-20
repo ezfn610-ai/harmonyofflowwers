@@ -1,6 +1,6 @@
 #include "PluginEditor.h"
+#include <cmath>
 
-// ====== СТИЛЬ: ПСИХБОЛЬНИЦА / КЛАДБИЩЕ / ГОТИЧЕСКАЯ АНИМЕ-ТЯНКА ======
 struct AsylumLookAndFeel : juce::LookAndFeel_V4
 {
     AsylumLookAndFeel()
@@ -139,11 +139,10 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
     }
 };
 
-// ====== ПРОЦЕДУРНАЯ КРИПОВАЯ АНИМЕ-ТЯНКА-ГОТКА ======
 static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
 {
     const float alpha = 0.22f;
-    const float cx = W * 0.80f;       // справа, чтобы не мешать ручкам
+    const float cx = W * 0.80f;
     const float top = H * 0.06f;
 
     auto colMain = juce::Colour (0xff2a1418);
@@ -153,7 +152,6 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     auto colBlood = juce::Colour (0xff8a1a14);
     auto colEye = juce::Colour (0xffd8c8a8);
 
-    // Длинные волосы (задний слой)
     juce::Path hairBack;
     hairBack.startNewSubPath (cx - 150, top + 120);
     hairBack.cubicTo (cx - 190, top + 420, cx - 170, H * 0.9f, cx - 130, H);
@@ -163,7 +161,6 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     g.setColour (colHair.withAlpha (alpha));
     g.fillPath (hairBack);
 
-    // Платье/тело (силуэт)
     juce::Path dress;
     dress.startNewSubPath (cx - 90, top + 260);
     dress.cubicTo (cx - 160, top + 380, cx - 220, H * 0.85f, cx - 260, H);
@@ -173,7 +170,6 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     g.setColour (colDress.withAlpha (alpha));
     g.fillPath (dress);
 
-    // Воротник-кружево
     juce::Path collar;
     collar.startNewSubPath (cx - 70, top + 250);
     collar.cubicTo (cx - 30, top + 310, cx + 30, top + 310, cx + 70, top + 250);
@@ -183,17 +179,14 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     g.setColour (colMain.withAlpha (alpha * 1.1f));
     g.fillPath (collar);
 
-    // Шея
     g.setColour (colSkin.withAlpha (alpha * 1.2f));
     g.fillRect (cx - 22, top + 200, 44, 70);
 
-    // Лицо (овал)
     juce::Path face;
     face.addEllipse (cx - 85, top + 70, 170, 190);
     g.setColour (colSkin.withAlpha (alpha * 1.35f));
     g.fillPath (face);
 
-    // Чёлка/волосы спереди
     juce::Path fringe;
     fringe.startNewSubPath (cx - 100, top + 90);
     fringe.cubicTo (cx - 80, top + 10, cx + 80, top + 10, cx + 100, top + 90);
@@ -203,7 +196,6 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     g.setColour (colHair.withAlpha (alpha * 1.2f));
     g.fillPath (fringe);
 
-    // Глаза (светящиеся, узкие, жуткие)
     auto drawEye = [&](float ex, float ey, bool flip)
     {
         juce::Path eye;
@@ -217,7 +209,6 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
         g.fillEllipse (ex - 6, ey - 5, 12, 12);
         g.setColour (colBlood.withAlpha (alpha * 2.4f));
         g.fillEllipse (ex - 2, ey - 2, 4, 4);
-        // кровавые подтёки под глазами
         g.setColour (colBlood.withAlpha (alpha * 1.3f));
         g.drawLine (ex, ey + 8, ex - 2, ey + 34, 1.8f);
         g.drawLine (ex + 6, ey + 6, ex + 8, ey + 26, 1.2f);
@@ -225,28 +216,25 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     drawEye (cx - 40, top + 160, false);
     drawEye (cx + 40, top + 160, true);
 
-    // Рот (жуткая ухмылка)
     juce::Path mouth;
     mouth.startNewSubPath (cx - 26, top + 215);
     mouth.quadraticTo (cx, top + 235, cx + 26, top + 215);
     g.setColour (juce::Colour (0xff2a0606).withAlpha (alpha * 1.8f));
     g.strokePath (mouth, juce::PathStrokeType (2.5f));
 
-    // Кровавые слёзы/потёки по лицу
     g.setColour (colBlood.withAlpha (alpha * 1.4f));
     g.drawLine (cx - 60, top + 195, cx - 66, top + 280, 2.0f);
     g.drawLine (cx + 62, top + 200, cx + 70, top + 300, 1.6f);
 
-    // Готический крест на груди
     g.setColour (colMain.withAlpha (alpha * 1.6f));
     g.drawLine (cx, top + 330, cx, top + 400, 3.0f);
     g.drawLine (cx - 18, top + 355, cx + 18, top + 355, 3.0f);
 
-    // Паутина в углу
+    // Паутина в правом верхнем углу (исправлено: Rectangle<float>)
     g.setColour (juce::Colour (0xff6a5a4e).withAlpha (alpha * 0.9f));
     for (int i = 1; i <= 5; ++i) {
         float r = i * 26.0f;
-        g.drawEllipse (W - 160, 70, r * 2, r * 2, 0.8f);
+        g.drawEllipse (juce::Rectangle<float> (W - 160 - r, 70 - r, r * 2, r * 2), 0.8f);
     }
     for (int i = 0; i < 6; ++i) {
         float a = i * juce::MathConstants<float>::pi / 5.0f;
@@ -359,27 +347,22 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
 {
     const float W = (float)getWidth(), H = (float)getHeight();
 
-    // Фон
     juce::ColourGradient bg (juce::Colour (0xff060504), 0, 0,
                              juce::Colour (0xff14100e), 0, H, false);
     g.setGradientFill (bg);
     g.fillAll();
 
-    // Криповая аниме-готка на фоне
     drawCreepyGothAnimeGirl (g, W, H);
 
-    // Гнилостное свечение
     juce::ColourGradient glow (juce::Colour (0x225a1e18), W * 0.55f, H * 0.3f,
                                juce::Colour (0x00000000), W * 0.5f, H * 0.95f, true);
     g.setGradientFill (glow);
     g.fillRect (getLocalBounds());
 
-    // Трещины
     g.setColour (juce::Colour (0x0e8a5a4e));
     for (int y = 0; y < getHeight(); y += 33) g.drawHorizontalLine (y, 0.0f, W);
     for (int x = 0; x < getWidth(); x += 47) g.drawVerticalLine (x, 0.0f, H);
 
-    // Случайные царапины
     juce::Random r;
     for (int i = 0; i < 60; ++i) {
         float x1 = r.nextFloat() * W;
@@ -389,13 +372,11 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.drawLine (x1, y1, x1 + len * (r.nextFloat()-0.5f), y1 + len * (r.nextFloat()-0.5f), 0.8f);
     }
 
-    // Виньетка
     juce::ColourGradient vig (juce::Colour (0x00000000), W * 0.5f, H * 0.45f,
                               juce::Colour (0xf0000000), W * 0.5f, H, true);
     g.setGradientFill (vig);
     g.fillRect (getLocalBounds());
 
-    // Рваная рамка
     juce::Path frame;
     frame.startNewSubPath (2, 4);
     frame.lineTo (W - 4, 1);
@@ -407,13 +388,11 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xff5a2e2a));
     g.strokePath (frame, juce::PathStrokeType (1.0f));
 
-    // Шапка
     g.setColour (juce::Colour (0xcc0b0908));
     g.fillRect (0, 0, getWidth(), 68);
     g.setColour (juce::Colour (0xff4a2e26));
     g.drawLine (20, 66, W - 20, 67, 1.2f);
 
-    // Кровавые потёки
     for (int i = 0; i < 5; ++i) {
         float cx = 80.0f + i * 190.0f + r.nextFloat()*30.0f;
         float h = 18.0f + r.nextFloat()*35.0f;
@@ -423,7 +402,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.fillEllipse (cx - 2.5f, 66 + h, 5.0f, 7.0f);
     }
 
-    // Кресты
     auto drawCross = [&](float cx, float cy, float s)
     {
         g.setColour (juce::Colour (0xff8a5a4e));
@@ -433,7 +411,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     drawCross (20.0f, 34.0f, 6.0f);
     drawCross (W - 20.0f, 34.0f, 6.0f);
 
-    // Секции
     auto drawSection = [&](int x, int y, int w, int h, const juce::String& name)
     {
         juce::Path p;
@@ -481,63 +458,4 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.drawText ("REVERB", 340, 762, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("MASTER", 660, 762, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("OCT",    30,  762, 70,  12, juce::Justification::centredLeft, false);
-    g.drawText ("SHE SEES YOU...", W - 200, 48, 180, 14, juce::Justification::centredRight, false);
-}
-
-void HarmonyOfFlowersEditor::resized() {}
-
-void HarmonyOfFlowersEditor::addSlider (const juce::String& name, const juce::String& id,
-                                        int x, int y, int w, int h)
-{
-    auto s = std::make_unique<S>();
-    s->slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-    s->slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, w, 16);
-    s->slider.setBounds (x, y, w, h);
-    addAndMakeVisible (s->slider);
-
-    s->label.setText (name, juce::dontSendNotification);
-    s->label.setColour (juce::Label::textColourId, juce::Colour (0xff8a6a5e));
-    s->label.setJustificationType (juce::Justification::centred);
-    s->label.setBounds (x, y - 14, w, 14);
-    addAndMakeVisible (s->label);
-
-    s->att = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
-        proc.apvts, id, s->slider);
-    sliders.push_back (std::move (s));
-}
-
-void HarmonyOfFlowersEditor::addCombo (const juce::String& name, const juce::String& id,
-                                       const juce::StringArray& items,
-                                       int x, int y, int w, int h)
-{
-    auto c = std::make_unique<C>();
-    c->combo.addItemList (items, 1);
-    c->combo.setBounds (x, y, w, h);
-    addAndMakeVisible (c->combo);
-
-    c->label.setText (name, juce::dontSendNotification);
-    c->label.setColour (juce::Label::textColourId, juce::Colour (0xff8a6a5e));
-    c->label.setJustificationType (juce::Justification::centred);
-    c->label.setBounds (x, y - 14, w, 14);
-    addAndMakeVisible (c->label);
-
-    c->att = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (
-        proc.apvts, id, c->combo);
-    combos.push_back (std::move (c));
-}
-
-void HarmonyOfFlowersEditor::addToggle (const juce::String& name, const juce::String& id,
-                                        int x, int y, int w, int h)
-{
-    auto t = std::make_unique<T>();
-    t->button.setButtonText (name);
-    t->button.setColour (juce::ToggleButton::textColourId, juce::Colour (0xffb8a89a));
-    t->button.setColour (juce::ToggleButton::tickColourId, juce::Colour (0xff8a2a22));
-    t->button.setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff3a2a24));
-    t->button.setBounds (x, y, w, h);
-    addAndMakeVisible (t->button);
-
-    t->att = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (
-        proc.apvts, id, t->button);
-    toggles.push_back (std::move (t));
-}
+    g.drawText ("SHE SEES YOU...", W - 200, 48,
