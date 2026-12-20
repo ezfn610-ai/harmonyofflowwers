@@ -24,19 +24,22 @@ private:
         juce::Label label;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> att;
     };
+    struct T {
+        juce::ToggleButton button;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> att;
+    };
 
     std::vector<std::unique_ptr<S>> sliders;
     std::vector<std::unique_ptr<C>> combos;
+    std::vector<std::unique_ptr<T>> toggles;
 
     juce::ComboBox presetBox;
     juce::Label titleLabel;
     juce::Label subTitleLabel;
 
-    void addSlider (const juce::String& name, const juce::String& id,
-                    int x, int y, int w, int h);
-    void addCombo  (const juce::String& name, const juce::String& id,
-                    const juce::StringArray& items,
-                    int x, int y, int w, int h);
+    void addSlider (const juce::String& name, const juce::String& id, int x, int y, int w, int h);
+    void addCombo  (const juce::String& name, const juce::String& id, const juce::StringArray& items, int x, int y, int w, int h);
+    void addToggle (const juce::String& name, const juce::String& id, int x, int y, int w, int h);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HarmonyOfFlowersEditor)
 };
