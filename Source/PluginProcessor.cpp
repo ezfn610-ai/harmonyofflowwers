@@ -81,6 +81,7 @@ HarmonyOfFlowersProcessor::createLayout()
     addF("masterDrive","Master Drive",0,1,0.0f);
     addF("width","Stereo Width",0,2,1.0f);
     addF("octave","Octave Shift",-2,2,0);
+    addF("currentPreset","Preset",0,21,0);
 
     return {p.begin(), p.end()};
 }
@@ -358,21 +359,29 @@ juce::AudioProcessorEditor* HarmonyOfFlowersProcessor::createEditor()
 
 void HarmonyOfFlowersProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
+    apvts.state.setProperty ("currentPresetIndex", currentPreset, nullptr);
     auto state = apvts.copyState();
-    std::unique_ptr<juce::XmlElement> xml(state.createXml());
-    copyXmlToBinary(*xml, destData);
+    std::unique_ptr<juce::XmlElement> xml (state.createXml());
+    copyXmlToBinary (*xml, destData);
 }
 
 void HarmonyOfFlowersProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
-    std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
-    if (xmlState && xmlState->hasTagName(apvts.state.getType()))
-        apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
+    std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
+    if (xmlState != nullptr && xmlState->hasTagName (apvts.state.getType()))
+    {
+        auto tree = juce::ValueTree::fromXml (*xmlState);
+        apvts.replaceState (tree);
+        currentPreset = (int) tree.getProperty ("currentPresetIndex", 0);
+    }
 }
 
 void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
 {
     currentPreset = index;
+    if (auto* p = apvts.getParameter("currentPreset"))
+        p->setValueNotifyingHost(p->convertTo0to1((float)index));
+
     auto setP = [&](const char* id, float v){
         if (auto* p = apvts.getParameter(id)) p->setValueNotifyingHost(p->convertTo0to1(v));
     };
@@ -380,7 +389,6 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
         if (auto* p = apvts.getParameter(id)) p->setValueNotifyingHost(v ? 1.0f : 0.0f);
     };
 
-    // Сброс
     setP("osc1wave",1); setP("osc1lvl",0.6f);
     setP("osc2wave",2); setP("osc2lvl",0.4f); setP("osc2det",0);
     setP("osc3wave",4); setP("osc3lvl",0.3f); setP("osc3det",7);
@@ -400,14 +408,14 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
     setB("delayOn",true); setB("reverbOn",true);
 
     switch(index) {
-        case 0: // Whispers
+        case 0:
             setP("osc1wave",0); setP("osc1lvl",0.5f);
             setP("osc2wave",3); setP("osc2lvl",0.6f);
             setP("osc3wave",4); setP("osc3lvl",0.3f);
             setP("cutoff",1800); setP("revMix",0.6f);
             setP("attack",0.5f); setP("release",1.5f);
             break;
-        case 1: // Scream
+        case 1:
             setP("osc1wave",1); setP("osc1lvl",0.8f);
             setP("osc2wave",2); setP("osc2lvl",0.5f); setP("osc2det",7);
             setP("osc3wave",4); setP("osc3lvl",0.6f);
@@ -415,7 +423,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("drive",0.8f); setP("revMix",0.3f);
             setP("attack",0.01f); setP("release",0.6f);
             break;
-        case 2: // Abyss
+        case 2:
             setP("osc1wave",0); setP("osc1lvl",0.4f);
             setP("osc2wave",4); setP("osc2lvl",0.5f);
             setP("sublvl",0.9f);
@@ -423,7 +431,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("revSize",0.95f); setP("revMix",0.7f);
             setP("attack",1.5f); setP("release",3.0f);
             break;
-        case 3: // Ritual
+        case 3:
             setP("osc1wave",2); setP("osc1lvl",0.6f);
             setP("osc2wave",4); setP("osc2lvl",0.5f); setP("osc2det",-7);
             setP("osc3wave",0); setP("osc3lvl",0.4f);
@@ -431,7 +439,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("lforate",0.3f); setP("lfodepth",0.6f); setP("lfotarget",0);
             setP("revMix",0.6f);
             break;
-        case 4: // Demon Choir
+        case 4:
             setP("osc1wave",1); setP("osc1lvl",0.4f);
             setP("osc2wave",1); setP("osc2lvl",0.4f);
             setP("osc3wave",1); setP("osc3lvl",0.4f);
@@ -439,33 +447,33 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("cutoff",2000); setP("revMix",0.7f);
             setP("attack",0.8f); setP("release",2.0f);
             break;
-        case 5: // Static Fear
+        case 5:
             setP("osc1wave",3); setP("osc1lvl",0.7f);
             setP("osc2wave",3); setP("osc2lvl",0.5f);
             setP("bitmix",0.8f); setP("bits",4); setP("downsample",8);
             setP("cutoff",1500); setP("drive",0.6f);
             break;
-        case 6: // Pulse
+        case 6:
             setP("osc1wave",2); setP("osc1lvl",0.7f);
             setP("cutoff",800); setP("resonance",0.9f);
             setP("lforate",6.0f); setP("lfodepth",0.5f); setP("lfotarget",1);
             setP("drive",0.5f);
             break;
-        case 7: // Metal Screech
+        case 7:
             setP("osc1wave",4); setP("osc1lvl",0.7f);
             setP("osc2wave",4); setP("osc2lvl",0.4f); setP("osc2det",13);
             setP("fmamt",0.6f); setP("ringamt",0.4f);
             setP("cutoff",3500); setP("resonance",0.95f);
             setP("drive",0.7f); setP("driveType",1);
             break;
-        case 8: // Heartbeat
+        case 8:
             setP("osc1wave",0); setP("osc1lvl",0.5f);
             setP("sublvl",1.0f);
             setP("cutoff",200); setP("resonance",0.6f);
             setP("lforate",1.2f); setP("lfodepth",0.8f); setP("lfotarget",2);
             setP("attack",0.05f); setP("release",0.3f);
             break;
-        case 9: // Ghost
+        case 9:
             setP("osc1wave",0); setP("osc1lvl",0.4f);
             setP("osc2wave",4); setP("osc2lvl",0.3f);
             setP("unison",5); setP("unisondet",0.8f);
@@ -473,7 +481,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("revSize",0.98f); setP("revMix",0.85f);
             setP("attack",1.0f); setP("release",3.5f);
             break;
-        case 10: // Bells of Death
+        case 10:
             setP("osc1wave",4); setP("osc1lvl",0.6f);
             setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",7);
             setP("fmamt",0.35f);
@@ -481,10 +489,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.001f); setP("decay",1.5f); setP("sustain",0.1f); setP("release",2.5f);
             setP("revSize",0.9f); setP("revMix",0.7f);
             break;
-
-        // ---- НОВЫЕ ПРЕСЕТЫ ----
-
-        case 11: // Dark Bells 1
+        case 11:
             setP("osc1wave",4); setP("osc1lvl",0.5f);
             setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",12);
             setP("osc3wave",4); setP("osc3lvl",0.3f); setP("osc3det",19);
@@ -493,18 +498,15 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.001f); setP("decay",2.0f); setP("sustain",0.15f); setP("release",3.0f);
             setP("revSize",0.95f); setP("revMix",0.8f);
             break;
-
-        case 12: // Dark Bells 2 (низкий колокол)
+        case 12:
             setP("osc1wave",4); setP("osc1lvl",0.45f);
             setP("osc2wave",0); setP("osc2lvl",0.35f); setP("osc2det",-12);
-            setP("sublvl",0.6f);
-            setP("fmamt",0.4f);
+            setP("sublvl",0.6f); setP("fmamt",0.4f);
             setP("cutoff",900); setP("resonance",0.75f);
             setP("attack",0.002f); setP("decay",2.5f); setP("sustain",0.2f); setP("release",3.5f);
             setP("revSize",0.95f); setP("revMix",0.85f);
             break;
-
-        case 13: // Gothic Lead
+        case 13:
             setP("osc1wave",1); setP("osc1lvl",0.55f);
             setP("osc2wave",2); setP("osc2lvl",0.4f); setP("osc2det",12);
             setP("osc3wave",1); setP("osc3lvl",0.25f); setP("osc3det",-5);
@@ -514,8 +516,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.005f); setP("release",0.4f);
             setP("revMix",0.35f);
             break;
-
-        case 14: // Doom Lead
+        case 14:
             setP("osc1wave",1); setP("osc1lvl",0.6f);
             setP("osc2wave",4); setP("osc2lvl",0.4f); setP("osc2det",-7);
             setP("fmamt",0.35f); setP("ringamt",0.25f);
@@ -524,8 +525,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.01f); setP("release",0.8f);
             setP("delayMix",0.35f); setP("delayFb",0.5f);
             break;
-
-        case 15: // Requiem Lead
+        case 15:
             setP("osc1wave",0); setP("osc1lvl",0.5f);
             setP("osc2wave",1); setP("osc2lvl",0.3f); setP("osc2det",7);
             setP("unison",5); setP("unisondet",0.5f);
@@ -534,8 +534,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.02f); setP("release",0.6f);
             setP("revMix",0.6f);
             break;
-
-        case 16: // Cathedral Organ
+        case 16:
             setP("osc1wave",2); setP("osc1lvl",0.4f);
             setP("osc2wave",1); setP("osc2lvl",0.35f); setP("osc2det",12);
             setP("osc3wave",2); setP("osc3lvl",0.35f); setP("osc3det",19);
@@ -544,8 +543,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.05f); setP("release",1.2f);
             setP("revSize",0.9f); setP("revMix",0.6f);
             break;
-
-        case 17: // Choir of Bones
+        case 17:
             setP("osc1wave",1); setP("osc1lvl",0.3f);
             setP("osc2wave",3); setP("osc2lvl",0.25f);
             setP("osc3wave",4); setP("osc3lvl",0.25f);
@@ -554,8 +552,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.3f); setP("release",2.5f);
             setP("revSize",0.95f); setP("revMix",0.8f);
             break;
-
-        case 18: // Nightmare Pad
+        case 18:
             setP("osc1wave",4); setP("osc1lvl",0.35f);
             setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",-12);
             setP("sublvl",0.6f); setP("fmamt",0.3f);
@@ -564,8 +561,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("revSize",0.98f); setP("revMix",0.85f);
             setP("lforate",0.2f); setP("lfodepth",0.4f); setP("lfotarget",1);
             break;
-
-        case 19: // Funeral Bell
+        case 19:
             setP("osc1wave",4); setP("osc1lvl",0.5f);
             setP("osc2wave",4); setP("osc2lvl",0.3f); setP("osc2det",-12);
             setP("sublvl",0.8f); setP("fmamt",0.5f);
@@ -573,8 +569,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.001f); setP("decay",3.0f); setP("sustain",0.05f); setP("release",4.0f);
             setP("revSize",0.98f); setP("revMix",0.9f);
             break;
-
-        case 20: // Ritual Drum
+        case 20:
             setP("osc1wave",0); setP("osc1lvl",0.6f);
             setP("osc2wave",3); setP("osc2lvl",0.3f);
             setP("sublvl",1.0f);
@@ -582,9 +577,7 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.001f); setP("decay",0.15f); setP("sustain",0.0f); setP("release",0.2f);
             setP("drive",0.7f);
             break;
-
-        case 21: // Init
-        default: break;
+        case 21: default: break;
     }
 }
 
