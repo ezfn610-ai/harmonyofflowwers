@@ -24,7 +24,6 @@ juce_generate_juce_header(HarmonyOfFlowers)
 
 target_sources(HarmonyOfFlowers PRIVATE
     Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp
 )
 
 target_include_directories(HarmonyOfFlowers PRIVATE
