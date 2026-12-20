@@ -18,8 +18,8 @@ public:
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 3.0; }
-    int getNumPrograms() override { return 12; }
+    double getTailLengthSeconds() const override { return 4.0; }
+    int getNumPrograms() override { return 22; }
     int getCurrentProgram() override { return currentPreset; }
     void setCurrentProgram (int index) override;
     const juce::String getProgramName (int index) override;
