@@ -20,6 +20,10 @@ HarmonyOfFlowersProcessor::createLayout()
         p.push_back(std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID{id,1}, name, juce::NormalisableRange<float>(min,max), def));
     };
+    auto addB = [&](const char* id, const char* name, bool def){
+        p.push_back(std::make_unique<juce::AudioParameterBool>(
+            juce::ParameterID{id,1}, name, def));
+    };
 
     addF("osc1wave","Osc1 Wave",0,4,1);
     addF("osc1lvl","Osc1 Level",0,1,0.6f);
@@ -34,6 +38,15 @@ HarmonyOfFlowersProcessor::createLayout()
     addF("ringamt","Ring Mod",0,1,0.0f);
     addF("unison","Unison Voices",1,7,1);
     addF("unisondet","Unison Detune",0,1,0.2f);
+
+    addB("subOn","Sub On",true);
+    addB("fmOn","FM On",true);
+    addB("ringOn","Ring On",true);
+    addB("unisonOn","Unison On",true);
+    addB("distOn","Dist On",true);
+    addB("bitOn","Bit On",true);
+    addB("delayOn","Delay On",true);
+    addB("reverbOn","Reverb On",true);
 
     addF("cutoff","Cutoff",20,18000,1200);
     addF("resonance","Resonance",0,1,0.7f);
@@ -64,6 +77,10 @@ HarmonyOfFlowersProcessor::createLayout()
     addF("revMix","Reverb Mix",0,1,0.4f);
 
     addF("volume","Volume",0,1,0.7f);
+    addF("velSens","Vel Sens",0,1,0.8f);
+    addF("masterDrive","Master Drive",0,1,0.0f);
+    addF("width","Stereo Width",0,2,1.0f);
+    addF("octave","Octave Shift",-2,2,0);
 
     return {p.begin(), p.end()};
 }
@@ -128,9 +145,8 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
 
-    auto get = [&](const char* id)->float{
-        return apvts.getRawParameterValue(id)->load();
-    };
+    auto get = [&](const char* id)->float{ return apvts.getRawParameterValue(id)->load(); };
+    auto getB = [&](const char* id)->bool{ return apvts.getRawParameterValue(id)->load() > 0.5f; };
 
     const float osc1wave = get("osc1wave"), osc1lvl = get("osc1lvl");
     const float osc2wave = get("osc2wave"), osc2lvl = get("osc2lvl"), osc2det = get("osc2det");
@@ -146,6 +162,14 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
     const float dTime = get("delayTime"), dFb = get("delayFb"), dMix = get("delayMix");
     const float revSize = get("revSize"), revDamp = get("revDamp"), revMix = get("revMix");
     const float volume = get("volume");
+    const float velSens = get("velSens");
+    const float masterDrive = get("masterDrive");
+    const float width = get("width");
+    const float octave = get("octave");
+
+    const bool subOn = getB("subOn"), fmOn = getB("fmOn"), ringOn = getB("ringOn");
+    const bool unisonOn = getB("unisonOn"), distOn = getB("distOn"), bitOn = getB("bitOn");
+    const bool delayOn = getB("delayOn"), reverbOn = getB("reverbOn");
 
     for (const auto meta : midi) {
         auto msg = meta.getMessage();
@@ -155,15 +179,15 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
             if (idx<0) idx=0;
             auto& v = voices[idx];
             v.active = true;
-            v.midiNote = msg.getNoteNumber();
-            v.velocity = msg.getFloatVelocity();
+            v.midiNote = msg.getNoteNumber() + (int)octave * 12;
+            v.velocity = 1.0f - velSens + msg.getFloatVelocity() * velSens;
             v.freq = juce::MidiMessage::getMidiNoteInHertz(v.midiNote);
             v.phase1 = v.phase2 = v.phase3 = v.phaseSub = v.phaseFM = v.lfoPhase = 0.0;
             v.adsr.setParameters({ atk, dec, sus, rel });
             v.adsr.noteOn();
         } else if (msg.isNoteOff()) {
             for (auto& v : voices)
-                if (v.active && v.midiNote == msg.getNoteNumber())
+                if (v.active && v.midiNote == msg.getNoteNumber() + (int)octave * 12)
                     v.adsr.noteOff();
         }
     }
@@ -198,7 +222,7 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
             double f3 = baseFreq * std::pow(2.0, osc3det/12.0);
             double fsub = baseFreq * 0.5;
 
-            int uniN = juce::jmax(1, (int)unison);
+            int uniN = (unisonOn ? juce::jmax(1, (int)unison) : 1);
             float o1=0, o2=0, o3=0;
             for (int u=0; u<uniN; ++u) {
                 double det = (uniN==1) ? 0.0 : (u - (uniN-1)*0.5) * uniDet * 0.1;
@@ -221,14 +245,14 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
             if (v.phaseSub > 1.0) v.phaseSub -= 1.0;
             if (v.phaseFM > 1.0) v.phaseFM -= 1.0;
 
-            float sub = (float)std::sin(v.phaseSub * juce::MathConstants<double>::twoPi);
+            float sub = subOn ? (float)std::sin(v.phaseSub * juce::MathConstants<double>::twoPi) : 0.0f;
             float sig = o1*osc1lvl + o2*osc2lvl + o3*osc3lvl + sub*sublvl;
 
-            if (ringamt > 0.001f) {
+            if (ringOn && ringamt > 0.001f) {
                 float mod = (float)std::sin(v.phase2 * juce::MathConstants<double>::twoPi * 3.17f);
                 sig = sig*(1.0f - ringamt) + sig*mod*ringamt;
             }
-            if (fmamt > 0.001f) {
+            if (fmOn && fmamt > 0.001f) {
                 float mod = (float)std::sin(v.phaseFM * juce::MathConstants<double>::twoPi);
                 sig += mod * fmamt * 0.5f;
             }
@@ -258,26 +282,23 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
         }
     }
 
-    for (int s=0; s<N; ++s) {
-        for (int ch=0; ch<2; ++ch) {
-            float x = mix.getSample(ch, s);
-            float d = 1.0f + drive * 10.0f;
-            if (driveType < 0.5f) {
-                x = juce::jlimit(-1.0f, 1.0f, x * d);
-            } else if (driveType < 1.5f) {
-                float t = x * d;
-                int iter = 0;
-                while (std::abs(t) > 1.0f && iter++ < 8)
-                    t = 2.0f * signf(t) - t;
-                x = t;
-            } else {
-                x = std::tanh(x * d);
+    if (distOn) {
+        for (int s=0; s<N; ++s) {
+            for (int ch=0; ch<2; ++ch) {
+                float x = mix.getSample(ch, s);
+                float d = 1.0f + drive * 10.0f;
+                if (driveType < 0.5f) x = juce::jlimit(-1.0f, 1.0f, x * d);
+                else if (driveType < 1.5f) {
+                    float t = x * d; int iter = 0;
+                    while (std::abs(t) > 1.0f && iter++ < 8) t = 2.0f * signf(t) - t;
+                    x = t;
+                } else x = std::tanh(x * d);
+                mix.setSample(ch, s, x);
             }
-            mix.setSample(ch, s, x);
         }
     }
 
-    if (bitMix > 0.001f) {
+    if (bitOn && bitMix > 0.001f) {
         float q = std::pow(2.0f, bits) - 1.0f;
         int ds = juce::jmax(1, (int)downS);
         for (int s=0; s<N; ++s) {
@@ -291,27 +312,40 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
         }
     }
 
-    int dBufSize = delayBuffer.getNumSamples();
-    int dSamples = juce::jlimit(1, dBufSize - 1, (int)(dTime * currentSampleRate));
-    for (int s=0; s<N; ++s) {
-        for (int ch=0; ch<2; ++ch) {
-            int read = (delayWrite - dSamples + dBufSize) % dBufSize;
-            float delayed = delayBuffer.getSample(ch, read);
-            float dry = mix.getSample(ch, s);
-            delayBuffer.setSample(ch, delayWrite, dry + delayed * dFb);
-            mix.setSample(ch, s, dry*(1.0f - dMix) + delayed*dMix);
+    if (delayOn) {
+        int dBufSize = delayBuffer.getNumSamples();
+        int dSamples = juce::jlimit(1, dBufSize - 1, (int)(dTime * currentSampleRate));
+        for (int s=0; s<N; ++s) {
+            for (int ch=0; ch<2; ++ch) {
+                int read = (delayWrite - dSamples + dBufSize) % dBufSize;
+                float delayed = delayBuffer.getSample(ch, read);
+                float dry = mix.getSample(ch, s);
+                delayBuffer.setSample(ch, delayWrite, dry + delayed * dFb);
+                mix.setSample(ch, s, dry*(1.0f - dMix) + delayed*dMix);
+            }
+            delayWrite = (delayWrite + 1) % dBufSize;
         }
-        delayWrite = (delayWrite + 1) % dBufSize;
     }
 
-    juce::Reverb::Parameters rp;
-    rp.roomSize = revSize;
-    rp.damping = revDamp;
-    rp.wetLevel = revMix;
-    rp.dryLevel = 1.0f - revMix * 0.5f;
-    rp.width = 1.0f;
-    reverb.setParameters(rp);
-    reverb.processStereo(mix.getWritePointer(0), mix.getWritePointer(1), N);
+    if (reverbOn) {
+        juce::Reverb::Parameters rp;
+        rp.roomSize = revSize; rp.damping = revDamp;
+        rp.wetLevel = revMix; rp.dryLevel = 1.0f - revMix * 0.5f;
+        rp.width = 1.0f;
+        reverb.setParameters(rp);
+        reverb.processStereo(mix.getWritePointer(0), mix.getWritePointer(1), N);
+    }
+
+    for (int s=0; s<N; ++s) {
+        float l = mix.getSample(0, s), r = mix.getSample(1, s);
+        float mid = (l + r) * 0.5f, side = (l - r) * 0.5f * width;
+        l = mid + side; r = mid - side;
+        if (masterDrive > 0.001f) {
+            float md = 1.0f + masterDrive * 5.0f;
+            l = std::tanh(l * md); r = std::tanh(r * md);
+        }
+        mix.setSample(0, s, l); mix.setSample(1, s, r);
+    }
 
     for (int ch=0; ch<2; ++ch)
         buffer.addFrom(ch, 0, mix, ch, 0, N, volume);
@@ -340,10 +374,13 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
 {
     currentPreset = index;
     auto setP = [&](const char* id, float v){
-        if (auto* p = apvts.getParameter(id))
-            p->setValueNotifyingHost(p->convertTo0to1(v));
+        if (auto* p = apvts.getParameter(id)) p->setValueNotifyingHost(p->convertTo0to1(v));
+    };
+    auto setB = [&](const char* id, bool v){
+        if (auto* p = apvts.getParameter(id)) p->setValueNotifyingHost(v ? 1.0f : 0.0f);
     };
 
+    // Сброс
     setP("osc1wave",1); setP("osc1lvl",0.6f);
     setP("osc2wave",2); setP("osc2lvl",0.4f); setP("osc2det",0);
     setP("osc3wave",4); setP("osc3lvl",0.3f); setP("osc3det",7);
@@ -356,6 +393,11 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
     setP("bits",16); setP("downsample",1); setP("bitmix",0);
     setP("delayTime",0.35f); setP("delayFb",0.4f); setP("delayMix",0.2f);
     setP("revSize",0.8f); setP("revDamp",0.4f); setP("revMix",0.4f);
+    setP("velSens",0.8f); setP("masterDrive",0.0f);
+    setP("width",1.0f); setP("octave",0);
+    setB("subOn",true); setB("fmOn",true); setB("ringOn",true);
+    setB("unisonOn",true); setB("distOn",true); setB("bitOn",true);
+    setB("delayOn",true); setB("reverbOn",true);
 
     switch(index) {
         case 0: // Whispers
@@ -439,20 +481,14 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("attack",0.001f); setP("decay",1.5f); setP("sustain",0.1f); setP("release",2.5f);
             setP("revSize",0.9f); setP("revMix",0.7f);
             break;
-        case 11: default: break;
-    }
-}
 
-const juce::String HarmonyOfFlowersProcessor::getProgramName(int index)
-{
-    static const char* names[] = {
-        "Whispers","Scream","Abyss","Ritual","Demon Choir","Static Fear",
-        "Pulse","Metal Screech","Heartbeat","Ghost","Bells of Death","Init"
-    };
-    return names[juce::jlimit(0,11,index)];
-}
+        // ---- НОВЫЕ ПРЕСЕТЫ ----
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
-{
-    return new HarmonyOfFlowersProcessor();
-}
+        case 11: // Dark Bells 1
+            setP("osc1wave",4); setP("osc1lvl",0.5f);
+            setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",12);
+            setP("osc3wave",4); setP("osc3lvl",0.3f); setP("osc3det",19);
+            setP("fmamt",0.25f); setP("ringamt",0.3f);
+            setP("cutoff",1800); setP("resonance",0.6f);
+            setP("attack",0.001f); setP("decay",2.0f); setP("sustain",0.15f); setP("release",3.0f);
+            setP("revSize",0.95f); setP("rev
