@@ -289,7 +289,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.setGradientFill (bg);
     g.fillAll();
 
-    // Падающие капли крови
     drawDrops (g, W, H);
 
     juce::Random r;
