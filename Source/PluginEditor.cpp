@@ -83,7 +83,7 @@ struct NeonLookAndFeel : juce::LookAndFeel_V4
         g.drawEllipse (centre.x - radius * 0.40f, centre.y - radius * 0.40f,
                        radius * 0.80f, radius * 0.80f, 1.0f);
 
-        // Маленькая LED-точка в центре
+        // LED-точка в центре
         g.setColour (juce::Colour (0xffcc44ff));
         g.fillEllipse (centre.x - 1.8f, centre.y - 1.8f, 3.6f, 3.6f);
     }
@@ -100,7 +100,6 @@ struct NeonLookAndFeel : juce::LookAndFeel_V4
         g.setColour (juce::Colour (0xff7a00bb));
         g.drawRoundedRectangle (bounds.reduced (0.5f), 5.0f, 1.0f);
 
-        // Стрелка
         juce::Path arrow;
         auto cx = (float)width - 13.0f;
         auto cy = (float)height * 0.5f;
@@ -108,7 +107,6 @@ struct NeonLookAndFeel : juce::LookAndFeel_V4
         g.setColour (juce::Colour (0xffcc44ff));
         g.fillPath (arrow);
 
-        // Мини-точка слева
         g.setColour (juce::Colour (0xffaa00ff));
         g.fillEllipse (7.0f, (float)height * 0.5f - 1.5f, 3.0f, 3.0f);
     }
@@ -123,15 +121,6 @@ struct NeonLookAndFeel : juce::LookAndFeel_V4
         return juce::Font (juce::FontOptions (11.0f));
     }
 };
-
-// =================== BACKGROUND IMAGE ===================
-static juce::Image loadBgImage()
-{
-    const char* data = BinaryData::bg_png;
-    if (data == nullptr) return juce::Image();
-    juce::MemoryInputStream stream (data, BinaryData::bg_pngSize, false);
-    return juce::ImageFileFormat::loadFrom (stream);
-}
 
 // =================== EDITOR ===================
 HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
@@ -231,47 +220,51 @@ HarmonyOfFlowersEditor::~HarmonyOfFlowersEditor()
 
 void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
 {
-    // Базовый фон
-    g.fillAll (juce::Colour (0xff050008));
+    const float W = (float)getWidth();
+    const float H = (float)getHeight();
 
-    // Фоновая картинка
-    static juce::Image bg = loadBgImage();
-    if (bg.isValid())
-    {
-        g.setOpacity (0.50f);
-        g.drawImage (bg, getLocalBounds().toFloat(),
-                     juce::RectanglePlacement::fillDestination);
-        g.setOpacity (1.0f);
-    }
+    // 1. Базовый градиент
+    juce::ColourGradient bg (juce::Colour (0xff050008), 0, 0,
+                             juce::Colour (0xff140020), 0, H, false);
+    g.setGradientFill (bg);
+    g.fillAll();
 
-    // Виньетка (тёмный градиент по краям)
-    juce::ColourGradient vig (juce::Colour (0x00000000), (float)getWidth() * 0.5f, (float)getHeight() * 0.45f,
-                              juce::Colour (0xdd000000), (float)getWidth() * 0.5f, (float)getHeight(), true);
+    // 2. Радиальное свечение в центре
+    juce::ColourGradient glow (juce::Colour (0x33aa00ff), W * 0.5f, H * 0.35f,
+                               juce::Colour (0x00000000), W * 0.5f, H * 0.9f, true);
+    g.setGradientFill (glow);
+    g.fillRect (getLocalBounds());
+
+    // 3. Тонкая сетка
+    g.setColour (juce::Colour (0x10cc88ff));
+    for (int y = 0; y < getHeight(); y += 6)
+        g.drawHorizontalLine (y, 0.0f, W);
+    for (int x = 0; x < getWidth(); x += 6)
+        g.drawVerticalLine (x, 0.0f, H);
+
+    // 4. Виньетка
+    juce::ColourGradient vig (juce::Colour (0x00000000), W * 0.5f, H * 0.45f,
+                              juce::Colour (0xcc000000), W * 0.5f, H, true);
     g.setGradientFill (vig);
     g.fillRect (getLocalBounds());
 
-    // Тонкая сетка (горизонтальные линии)
-    g.setColour (juce::Colour (0x14cc88ff));
-    for (int y = 0; y < getHeight(); y += 4)
-        g.drawHorizontalLine (y, 0.0f, (float)getWidth());
-
-    // Внешняя рамка
+    // 5. Внешняя рамка
     g.setColour (juce::Colour (0xff3a0055));
     g.drawRect (getLocalBounds(), 2);
 
-    // Верхняя панель
+    // 6. Шапка
     juce::ColourGradient headerGrad (juce::Colour (0xcc12001c), 0, 0,
                                      juce::Colour (0x00000000), 0, 70, false);
     g.setGradientFill (headerGrad);
     g.fillRect (0, 0, getWidth(), 70);
 
-    // Линия под заголовком
+    // 7. Двойная линия под заголовком
     g.setColour (juce::Colour (0xff6a00aa));
-    g.drawLine (20, 68, (float)getWidth() - 20, 68, 1.0f);
+    g.drawLine (20, 68, W - 20, 68, 1.0f);
     g.setColour (juce::Colour (0x44cc44ff));
-    g.drawLine (20, 69, (float)getWidth() - 20, 69, 1.0f);
+    g.drawLine (20, 69, W - 20, 69, 1.0f);
 
-    // Декоративные ромбы по углам заголовка
+    // 8. Ромбы по углам
     auto drawDiamond = [&](float cx, float cy, float r)
     {
         juce::Path p;
@@ -284,24 +277,20 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.strokePath (p, juce::PathStrokeType (1.0f));
     };
     drawDiamond (18.0f, 35.0f, 5.0f);
-    drawDiamond ((float)getWidth() - 18.0f, 35.0f, 5.0f);
+    drawDiamond (W - 18.0f, 35.0f, 5.0f);
 
-    // Рамки секций
+    // 9. Секции
     auto drawSection = [&](int x, int y, int w, int h, const juce::String& name)
     {
-        // Фон секции
         g.setColour (juce::Colour (0xaa12001a));
         g.fillRoundedRectangle ((float)x, (float)y, (float)w, (float)h, 8.0f);
 
-        // Рамка
         g.setColour (juce::Colour (0xff5a0088));
         g.drawRoundedRectangle ((float)x, (float)y, (float)w, (float)h, 8.0f, 1.2f);
 
-        // Внутренняя тонкая рамка
         g.setColour (juce::Colour (0x33cc44ff));
         g.drawRoundedRectangle ((float)x + 3, (float)y + 3, (float)w - 6, (float)h - 6, 6.0f, 0.8f);
 
-        // Заголовок секции (капсула)
         auto labelW = juce::jmax (90, (int)name.length() * 8 + 26);
         auto labelRect = juce::Rectangle<float> ((float)x + 10, (float)y - 9, (float)labelW, 18.0f);
         g.setColour (juce::Colour (0xff20002e));
@@ -313,7 +302,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.setFont (juce::Font (juce::FontOptions (11.0f, juce::Font::bold)));
         g.drawText (name, labelRect.toNearestInt(), juce::Justification::centred, false);
 
-        // Маленькая LED-точка слева от названия
         g.setColour (juce::Colour (0xffcc44ff));
         g.fillEllipse (labelRect.getX() + 6.0f, labelRect.getCentreY() - 1.5f, 3.0f, 3.0f);
     };
@@ -324,12 +312,12 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     drawSection (18, 430, 944, 90,  "ENVELOPE & LFO");
     drawSection (18, 532, 944, 176, "FX CHAIN / OUTPUT");
 
-    // Мини-подписи на нижней панели
+    // 10. Мини-подписи
     g.setColour (juce::Colour (0xff8f55b5));
     g.setFont (juce::Font (juce::FontOptions (9.0f)));
-    g.drawText ("DELAY", 30, 650, 100, 12, juce::Justification::centredLeft, false);
+    g.drawText ("DELAY",  30, 650, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("REVERB", 340, 650, 100, 12, juce::Justification::centredLeft, false);
-    g.drawText ("OUT", 665, 650, 100, 12, juce::Justification::centredLeft, false);
+    g.drawText ("OUT",    665, 650, 100, 12, juce::Justification::centredLeft, false);
 }
 
 void HarmonyOfFlowersEditor::resized() {}
