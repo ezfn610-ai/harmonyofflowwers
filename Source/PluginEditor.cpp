@@ -165,7 +165,6 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     presetBox.onChange = [this]{ proc.setCurrentProgram (presetBox.getSelectedItemIndex()); };
     addAndMakeVisible (presetBox);
 
-    // === ВЕРХНИЙ РЯД ТУМБЛЕРОВ ===
     addToggle ("Sub",   "subOn",    30,  76, 74, 20);
     addToggle ("FM",    "fmOn",     110, 76, 74, 20);
     addToggle ("Ring",  "ringOn",   190, 76, 74, 20);
@@ -175,7 +174,6 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     addToggle ("Delay", "delayOn",  510, 76, 74, 20);
     addToggle ("Rev",   "reverbOn", 590, 76, 74, 20);
 
-    // === КОЛОНКА 1: OSC / MOD (x 18..330) ===
     addCombo  ("OSC 1", "osc1wave", {"Sine","Saw","Square","Noise","DarkFM"}, 30, 130, 130, 24);
     addSlider ("Lvl",   "osc1lvl",  30, 162, 130, 64);
 
@@ -193,7 +191,6 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     addSlider ("Unison",  "unison",    186, 382, 72, 64);
     addSlider ("Uni Det", "unisondet", 264, 382, 72, 64);
 
-    // === КОЛОНКА 2: FILTER / ENV / LFO (x 356..668) ===
     addSlider ("Cutoff",  "cutoff",    366, 130, 120, 64);
     addSlider ("Reso",    "resonance", 494, 130, 110, 64);
     addCombo  ("FiltType","filtertype", {"LP","HP","BP"}, 366, 214, 110, 24);
@@ -208,7 +205,6 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     addCombo  ("LFO Tgt",   "lfotarget", {"Pitch","Filter","Amp","FM"}, 366, 514, 110, 24);
     addCombo  ("LFO Shp",   "lfoshape",  {"Sin","Tri","Saw","Sqr"}, 486, 514, 110, 24);
 
-    // === КОЛОНКА 3: FX / MASTER (x 692..1002) ===
     addSlider ("Drive",    "drive",     702, 130, 90, 64);
     addCombo  ("DistType", "driveType", {"Hard","Fold","Tanh"}, 798, 158, 90, 24);
     addSlider ("Bits",     "bits",      900, 130, 86, 64);
@@ -228,11 +224,60 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     addSlider ("Vel",   "velSens",     798, 580, 86, 64);
     addSlider ("MDrv",  "masterDrive", 900, 580, 86, 64);
     addSlider ("Width", "width",       798, 680, 86, 64);
+
+    initDrops();
+    startTimerHz (30);
 }
 
 HarmonyOfFlowersEditor::~HarmonyOfFlowersEditor()
 {
+    stopTimer();
     setLookAndFeel (nullptr);
+}
+
+void HarmonyOfFlowersEditor::initDrops()
+{
+    drops.clear();
+    juce::Random r;
+    for (int i = 0; i < 18; ++i) {
+        Drop d;
+        d.x = r.nextFloat();
+        d.y = r.nextFloat();
+        d.speed = 0.002f + r.nextFloat() * 0.006f;
+        d.len = 20.0f + r.nextFloat() * 60.0f;
+        d.size = 2.0f + r.nextFloat() * 3.5f;
+        drops.push_back (d);
+    }
+}
+
+void HarmonyOfFlowersEditor::timerCallback()
+{
+    const float H = (float)getHeight();
+    for (auto& d : drops) {
+        d.y += d.speed;
+        if (d.y * H > H + 80.0f) {
+            d.y = -0.08f;
+            d.x = juce::Random::getSystemRandom().nextFloat();
+        }
+    }
+    repaint();
+}
+
+void HarmonyOfFlowersEditor::drawDrops (juce::Graphics& g, float W, float H)
+{
+    for (const auto& d : drops) {
+        float px = d.x * W;
+        float py = d.y * H;
+
+        g.setColour (juce::Colour (0x556a1010));
+        g.drawLine (px, py - d.len, px, py, 1.6f);
+
+        g.setColour (juce::Colour (0xff9a1814));
+        g.fillEllipse (px - d.size * 0.5f, py - d.size * 0.4f, d.size, d.size * 1.5f);
+
+        g.setColour (juce::Colour (0x66e04030));
+        g.fillEllipse (px - d.size * 0.2f, py - d.size * 0.1f, d.size * 0.4f, d.size * 0.6f);
+    }
 }
 
 void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
@@ -243,6 +288,9 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
                              juce::Colour (0xff101010), 0.0f, H, false);
     g.setGradientFill (bg);
     g.fillAll();
+
+    // Падающие капли крови
+    drawDrops (g, W, H);
 
     juce::Random r;
     for (int i = 0; i < 2600; ++i) {
@@ -300,7 +348,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     drawCross (20.0f, 32.0f, 6.0f);
     drawCross (W - 20.0f, 32.0f, 6.0f);
 
-    // Вертикальные колонки
     auto drawColumn = [&](int x, int y, int w, int h, const juce::String& name)
     {
         juce::Path p;
@@ -333,7 +380,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     drawColumn (356, 100, 312, 730, "TOWER II  //  FILTER + ENV");
     drawColumn (692, 100, 310, 730, "TOWER III  //  FX + MASTER");
 
-    // Подписи блоков внутри колонок
     g.setColour (juce::Colour (0xffa01e18));
     g.setFont (juce::Font (juce::FontOptions ("Georgia", 9.0f, juce::Font::bold)));
     g.drawText ("OSC 1",        30,  112, 120, 12, juce::Justification::centredLeft, false);
