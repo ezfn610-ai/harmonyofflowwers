@@ -1,6 +1,176 @@
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
+#include <cmath>
 
+// ================= LOOK & FEEL =================
+struct FlextrikLookAndFeel : juce::LookAndFeel_V4
+{
+    FlextrikLookAndFeel()
+    {
+        setColour (juce::Slider::rotarySliderFillColourId, juce::Colour (0xff8a2a22));
+        setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff0d0d0d));
+        setColour (juce::Slider::thumbColourId, juce::Colour (0xffc8c8c8));
+        setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xffd8d8d8));
+        setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff050505));
+        setColour (juce::Slider::textBoxOutlineColourId, juce::Colour (0xff3a3a3a));
+        setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff080808));
+        setColour (juce::ComboBox::textColourId, juce::Colour (0xffd0d0d0));
+        setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff6a6a6a));
+        setColour (juce::ToggleButton::textColourId, juce::Colour (0xffd0d0d0));
+        setColour (juce::ToggleButton::tickColourId, juce::Colour (0xffa01e18));
+        setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff333333));
+    }
+
+    void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height,
+                           float sliderPosProportional, float rotaryStartAngle,
+                           float rotaryEndAngle, juce::Slider&) override
+    {
+        auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (6.0f);
+        auto centre = bounds.getCentre();
+        auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+        auto angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
+
+        g.setColour (juce::Colour (0xcc000000));
+        g.fillEllipse (bounds.translated (1.5f, 3.0f).withSizeKeepingCentre (bounds.getWidth() * 1.05f, bounds.getHeight() * 1.03f));
+
+        juce::Path rim;
+        const int segs = 40;
+        for (int i = 0; i <= segs; ++i) {
+            float a = (float)i / (float)segs * juce::MathConstants<float>::twoPi;
+            float jag = 1.0f + 0.07f * std::sin (a * 9.0f) + 0.04f * std::sin (a * 23.0f);
+            auto p = centre + juce::Point<float> (std::cos(a), std::sin(a)) * (radius * jag);
+            if (i == 0) rim.startNewSubPath(p); else rim.lineTo(p);
+        }
+        rim.closeSubPath();
+        g.setColour (juce::Colour (0xff0a0a0a));
+        g.fillPath (rim);
+        g.setColour (juce::Colour (0xff7a7a7a));
+        g.strokePath (rim, juce::PathStrokeType (1.6f));
+
+        g.setColour (juce::Colour (0xff141414));
+        g.fillEllipse (bounds.reduced (radius * 0.16f));
+        g.setColour (juce::Colour (0xff3a3a3a));
+        g.drawEllipse (bounds.reduced (radius * 0.16f), 1.0f);
+
+        for (int i = 0; i < 16; ++i) {
+            float t = (float)i / 15.0f;
+            float a = rotaryStartAngle + t * (rotaryEndAngle - rotaryStartAngle);
+            auto dir = juce::Point<float> (std::cos (a - juce::MathConstants<float>::halfPi),
+                                           std::sin (a - juce::MathConstants<float>::halfPi));
+            auto p1 = centre + dir * (radius * 0.94f);
+            auto p2 = centre + dir * (radius * (i % 4 == 0 ? 1.12f : 1.05f));
+            g.setColour (i % 4 == 0 ? juce::Colour (0xffa01e18) : juce::Colour (0xff4a4a4a));
+            g.drawLine ({p1, p2}, 1.3f);
+        }
+
+        juce::Path arc;
+        arc.addCentredArc (centre.x, centre.y, radius * 0.80f, radius * 0.80f,
+                           0.0f, rotaryStartAngle, angle, true);
+        g.setColour (juce::Colour (0x44a01e18));
+        g.strokePath (arc, juce::PathStrokeType (10.0f));
+        g.setColour (juce::Colour (0xffb02018));
+        g.strokePath (arc, juce::PathStrokeType (3.2f));
+
+        g.setColour (juce::Colour (0x88a0a0a0));
+        g.drawLine (centre.x - radius * 0.35f, centre.y, centre.x + radius * 0.35f, centre.y, 1.4f);
+        g.drawLine (centre.x, centre.y - radius * 0.25f, centre.x, centre.y + radius * 0.45f, 1.4f);
+
+        auto dotX = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * radius * 0.80f;
+        auto dotY = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * radius * 0.80f;
+        g.setColour (juce::Colour (0xcc000000));
+        g.fillEllipse (dotX - 6.5f, dotY - 5.5f, 13.0f, 13.0f);
+        g.setColour (juce::Colour (0xffe0e0e0));
+        g.fillEllipse (dotX - 4.6f, dotY - 4.6f, 9.2f, 9.2f);
+        g.setColour (juce::Colour (0xffb02018));
+        g.fillEllipse (dotX - 2.2f, dotY - 2.2f, 4.4f, 4.4f);
+        g.setColour (juce::Colour (0xff0a0a0a));
+        g.fillEllipse (dotX - 0.9f, dotY - 0.9f, 1.8f, 1.8f);
+    }
+
+    void drawComboBox (juce::Graphics& g, int width, int height, bool,
+                       int, int, int, int, juce::ComboBox&) override
+    {
+        juce::Path box;
+        box.startNewSubPath (2.0f, 1.5f);
+        box.lineTo ((float)width - 2.0f, 0.5f);
+        box.lineTo ((float)width - 1.0f, (float)height - 1.5f);
+        box.lineTo (1.0f, (float)height - 0.5f);
+        box.closeSubPath();
+
+        g.setColour (juce::Colour (0xff080808));
+        g.fillPath (box);
+        g.setColour (juce::Colour (0xff6a6a6a));
+        g.strokePath (box, juce::PathStrokeType (1.2f));
+
+        juce::Path arrow;
+        auto cx = (float)width - 14.0f, cy = (float)height * 0.5f;
+        arrow.addTriangle (cx - 4.5f, cy - 3.0f, cx + 4.5f, cy - 3.0f, cx, cy + 4.0f);
+        g.setColour (juce::Colour (0xffd0d0d0));
+        g.fillPath (arrow);
+        g.setColour (juce::Colour (0xffa01e18));
+        g.drawLine (cx, cy - 5.0f, cx, cy + 4.0f, 1.0f);
+
+        g.setColour (juce::Colour (0xff5a5a5a));
+        g.drawLine (5.0f, (float)height * 0.5f - 2.0f, 9.0f, (float)height * 0.5f + 2.0f, 1.0f);
+    }
+
+    juce::Font getComboBoxFont (juce::ComboBox&) override
+    {
+        return juce::Font (juce::FontOptions ("Georgia", 12.0f, juce::Font::bold));
+    }
+    juce::Font getLabelFont (juce::Label&) override
+    {
+        return juce::Font (juce::FontOptions ("Georgia", 10.0f, juce::Font::italic));
+    }
+};
+
+static void drawStencilSkull (juce::Graphics& g, float cx, float cy, float s)
+{
+    g.setColour (juce::Colour (0xffd0d0d0));
+    g.fillEllipse (cx - s, cy - s * 1.1f, s * 2.0f, s * 1.9f);
+    g.setColour (juce::Colour (0xff0a0a0a));
+    g.fillEllipse (cx - s * 0.65f, cy - s * 0.45f, s * 0.55f, s * 0.55f);
+    g.fillEllipse (cx + s * 0.10f, cy - s * 0.45f, s * 0.55f, s * 0.55f);
+    g.fillRect (cx - s * 0.22f, cy + s * 0.35f, s * 0.44f, s * 0.65f);
+}
+
+// ================= EDITOR =================
+class HarmonyOfFlowersEditor : public juce::AudioProcessorEditor,
+                               private juce::Timer
+{
+public:
+    HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor&);
+    ~HarmonyOfFlowersEditor() override;
+
+    void paint (juce::Graphics&) override;
+    void resized() override {}
+
+private:
+    HarmonyOfFlowersProcessor& proc;
+
+    struct S { juce::Slider slider; juce::Label label; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att; };
+    struct C { juce::ComboBox combo; juce::Label label; std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> att; };
+    struct T { juce::ToggleButton button; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> att; };
+    struct Drop { float x = 0.0f, y = 0.0f, speed = 0.0f, len = 0.0f, size = 0.0f; };
+
+    std::vector<std::unique_ptr<S>> sliders;
+    std::vector<std::unique_ptr<C>> combos;
+    std::vector<std::unique_ptr<T>> toggles;
+
+    juce::ComboBox presetBox;
+    juce::Label titleLabel;
+    juce::Label subTitleLabel;
+
+    std::vector<Drop> drops;
+    void timerCallback() override;
+    void initDrops();
+    void drawDrops (juce::Graphics& g, float W, float H);
+
+    void addSlider (const juce::String& name, const juce::String& id, int x, int y, int w, int h);
+    void addCombo  (const juce::String& name, const juce::String& id, const juce::StringArray& items, int x, int y, int w, int h);
+    void addToggle (const juce::String& name, const juce::String& id, int x, int y, int w, int h);
+};
+
+// ================= PROCESSOR =================
 HarmonyOfFlowersProcessor::HarmonyOfFlowersProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMS", createLayout())
@@ -15,13 +185,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout
 HarmonyOfFlowersProcessor::createLayout()
 {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-
     auto addF = [&](const char* id, const char* name, float min, float max, float def){
-        p.push_back(std::make_unique<juce::AudioParameterFloat>(
+        p.push_back (std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID{id,1}, name, juce::NormalisableRange<float>(min,max), def));
     };
     auto addB = [&](const char* id, const char* name, bool def){
-        p.push_back(std::make_unique<juce::AudioParameterBool>(
+        p.push_back (std::make_unique<juce::AudioParameterBool>(
             juce::ParameterID{id,1}, name, def));
     };
 
@@ -279,321 +448,4 @@ void HarmonyOfFlowersProcessor::processBlock (juce::AudioBuffer<float>& buffer, 
         for (int ch=0; ch<2; ++ch) {
             float x = mix.getSample(ch, s);
             float y = filter.processSample(ch, x);
-            mix.setSample(ch, s, y);
-        }
-    }
-
-    if (distOn) {
-        for (int s=0; s<N; ++s) {
-            for (int ch=0; ch<2; ++ch) {
-                float x = mix.getSample(ch, s);
-                float d = 1.0f + drive * 10.0f;
-                if (driveType < 0.5f) x = juce::jlimit(-1.0f, 1.0f, x * d);
-                else if (driveType < 1.5f) {
-                    float t = x * d; int iter = 0;
-                    while (std::abs(t) > 1.0f && iter++ < 8) t = 2.0f * signf(t) - t;
-                    x = t;
-                } else x = std::tanh(x * d);
-                mix.setSample(ch, s, x);
-            }
-        }
-    }
-
-    if (bitOn && bitMix > 0.001f) {
-        float q = std::pow(2.0f, bits) - 1.0f;
-        int ds = juce::jmax(1, (int)downS);
-        for (int s=0; s<N; ++s) {
-            if (dsCount % ds == 0) {
-                holdL = std::round(mix.getSample(0, s) * q) / q;
-                holdR = std::round(mix.getSample(1, s) * q) / q;
-            }
-            dsCount++;
-            mix.setSample(0, s, mix.getSample(0, s)*(1.0f - bitMix) + holdL*bitMix);
-            mix.setSample(1, s, mix.getSample(1, s)*(1.0f - bitMix) + holdR*bitMix);
-        }
-    }
-
-    if (delayOn) {
-        int dBufSize = delayBuffer.getNumSamples();
-        int dSamples = juce::jlimit(1, dBufSize - 1, (int)(dTime * currentSampleRate));
-        for (int s=0; s<N; ++s) {
-            for (int ch=0; ch<2; ++ch) {
-                int read = (delayWrite - dSamples + dBufSize) % dBufSize;
-                float delayed = delayBuffer.getSample(ch, read);
-                float dry = mix.getSample(ch, s);
-                delayBuffer.setSample(ch, delayWrite, dry + delayed * dFb);
-                mix.setSample(ch, s, dry*(1.0f - dMix) + delayed*dMix);
-            }
-            delayWrite = (delayWrite + 1) % dBufSize;
-        }
-    }
-
-    if (reverbOn) {
-        juce::Reverb::Parameters rp;
-        rp.roomSize = revSize; rp.damping = revDamp;
-        rp.wetLevel = revMix; rp.dryLevel = 1.0f - revMix * 0.5f;
-        rp.width = 1.0f;
-        reverb.setParameters(rp);
-        reverb.processStereo(mix.getWritePointer(0), mix.getWritePointer(1), N);
-    }
-
-    for (int s=0; s<N; ++s) {
-        float l = mix.getSample(0, s), r = mix.getSample(1, s);
-        float mid = (l + r) * 0.5f, side = (l - r) * 0.5f * width;
-        l = mid + side; r = mid - side;
-        if (masterDrive > 0.001f) {
-            float md = 1.0f + masterDrive * 5.0f;
-            l = std::tanh(l * md); r = std::tanh(r * md);
-        }
-        mix.setSample(0, s, l); mix.setSample(1, s, r);
-    }
-
-    for (int ch=0; ch<2; ++ch)
-        buffer.addFrom(ch, 0, mix, ch, 0, N, volume);
-}
-
-juce::AudioProcessorEditor* HarmonyOfFlowersProcessor::createEditor()
-{
-    return new HarmonyOfFlowersEditor (*this);
-}
-
-void HarmonyOfFlowersProcessor::getStateInformation (juce::MemoryBlock& destData)
-{
-    apvts.state.setProperty ("currentPresetIndex", currentPreset, nullptr);
-    auto state = apvts.copyState();
-    std::unique_ptr<juce::XmlElement> xml (state.createXml());
-    copyXmlToBinary (*xml, destData);
-}
-
-void HarmonyOfFlowersProcessor::setStateInformation (const void* data, int sizeInBytes)
-{
-    std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
-    if (xmlState != nullptr && xmlState->hasTagName (apvts.state.getType()))
-    {
-        auto tree = juce::ValueTree::fromXml (*xmlState);
-        apvts.replaceState (tree);
-        currentPreset = (int) tree.getProperty ("currentPresetIndex", 0);
-    }
-}
-
-void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
-{
-    currentPreset = index;
-    if (auto* p = apvts.getParameter("currentPreset"))
-        p->setValueNotifyingHost(p->convertTo0to1((float)index));
-
-    auto setP = [&](const char* id, float v){
-        if (auto* p = apvts.getParameter(id)) p->setValueNotifyingHost(p->convertTo0to1(v));
-    };
-    auto setB = [&](const char* id, bool v){
-        if (auto* p = apvts.getParameter(id)) p->setValueNotifyingHost(v ? 1.0f : 0.0f);
-    };
-
-    setP("osc1wave",1); setP("osc1lvl",0.6f);
-    setP("osc2wave",2); setP("osc2lvl",0.4f); setP("osc2det",0);
-    setP("osc3wave",4); setP("osc3lvl",0.3f); setP("osc3det",7);
-    setP("sublvl",0.5f); setP("fmamt",0); setP("ringamt",0);
-    setP("unison",1); setP("unisondet",0.2f);
-    setP("cutoff",1200); setP("resonance",0.7f); setP("filtertype",0);
-    setP("attack",0.01f); setP("decay",0.3f); setP("sustain",0.7f); setP("release",0.5f);
-    setP("lforate",2); setP("lfodepth",0); setP("lfotarget",0); setP("lfoshape",0);
-    setP("drive",0.2f); setP("driveType",0);
-    setP("bits",16); setP("downsample",1); setP("bitmix",0);
-    setP("delayTime",0.35f); setP("delayFb",0.4f); setP("delayMix",0.2f);
-    setP("revSize",0.8f); setP("revDamp",0.4f); setP("revMix",0.4f);
-    setP("velSens",0.8f); setP("masterDrive",0.0f);
-    setP("width",1.0f); setP("octave",0);
-    setB("subOn",true); setB("fmOn",true); setB("ringOn",true);
-    setB("unisonOn",true); setB("distOn",true); setB("bitOn",true);
-    setB("delayOn",true); setB("reverbOn",true);
-
-    switch(index) {
-        case 0:
-            setP("osc1wave",0); setP("osc1lvl",0.5f);
-            setP("osc2wave",3); setP("osc2lvl",0.6f);
-            setP("osc3wave",4); setP("osc3lvl",0.3f);
-            setP("cutoff",1800); setP("revMix",0.6f);
-            setP("attack",0.5f); setP("release",1.5f);
-            break;
-        case 1:
-            setP("osc1wave",1); setP("osc1lvl",0.8f);
-            setP("osc2wave",2); setP("osc2lvl",0.5f); setP("osc2det",7);
-            setP("osc3wave",4); setP("osc3lvl",0.6f);
-            setP("cutoff",4500); setP("resonance",0.9f);
-            setP("drive",0.8f); setP("revMix",0.3f);
-            setP("attack",0.01f); setP("release",0.6f);
-            break;
-        case 2:
-            setP("osc1wave",0); setP("osc1lvl",0.4f);
-            setP("osc2wave",4); setP("osc2lvl",0.5f);
-            setP("sublvl",0.9f);
-            setP("cutoff",400); setP("resonance",0.8f);
-            setP("revSize",0.95f); setP("revMix",0.7f);
-            setP("attack",1.5f); setP("release",3.0f);
-            break;
-        case 3:
-            setP("osc1wave",2); setP("osc1lvl",0.6f);
-            setP("osc2wave",4); setP("osc2lvl",0.5f); setP("osc2det",-7);
-            setP("osc3wave",0); setP("osc3lvl",0.4f);
-            setP("cutoff",900); setP("resonance",0.85f);
-            setP("lforate",0.3f); setP("lfodepth",0.6f); setP("lfotarget",0);
-            setP("revMix",0.6f);
-            break;
-        case 4:
-            setP("osc1wave",1); setP("osc1lvl",0.4f);
-            setP("osc2wave",1); setP("osc2lvl",0.4f);
-            setP("osc3wave",1); setP("osc3lvl",0.4f);
-            setP("unison",7); setP("unisondet",0.5f);
-            setP("cutoff",2000); setP("revMix",0.7f);
-            setP("attack",0.8f); setP("release",2.0f);
-            break;
-        case 5:
-            setP("osc1wave",3); setP("osc1lvl",0.7f);
-            setP("osc2wave",3); setP("osc2lvl",0.5f);
-            setP("bitmix",0.8f); setP("bits",4); setP("downsample",8);
-            setP("cutoff",1500); setP("drive",0.6f);
-            break;
-        case 6:
-            setP("osc1wave",2); setP("osc1lvl",0.7f);
-            setP("cutoff",800); setP("resonance",0.9f);
-            setP("lforate",6.0f); setP("lfodepth",0.5f); setP("lfotarget",1);
-            setP("drive",0.5f);
-            break;
-        case 7:
-            setP("osc1wave",4); setP("osc1lvl",0.7f);
-            setP("osc2wave",4); setP("osc2lvl",0.4f); setP("osc2det",13);
-            setP("fmamt",0.6f); setP("ringamt",0.4f);
-            setP("cutoff",3500); setP("resonance",0.95f);
-            setP("drive",0.7f); setP("driveType",1);
-            break;
-        case 8:
-            setP("osc1wave",0); setP("osc1lvl",0.5f);
-            setP("sublvl",1.0f);
-            setP("cutoff",200); setP("resonance",0.6f);
-            setP("lforate",1.2f); setP("lfodepth",0.8f); setP("lfotarget",2);
-            setP("attack",0.05f); setP("release",0.3f);
-            break;
-        case 9:
-            setP("osc1wave",0); setP("osc1lvl",0.4f);
-            setP("osc2wave",4); setP("osc2lvl",0.3f);
-            setP("unison",5); setP("unisondet",0.8f);
-            setP("cutoff",1600); setP("resonance",0.5f);
-            setP("revSize",0.98f); setP("revMix",0.85f);
-            setP("attack",1.0f); setP("release",3.5f);
-            break;
-        case 10:
-            setP("osc1wave",4); setP("osc1lvl",0.6f);
-            setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",7);
-            setP("fmamt",0.35f);
-            setP("cutoff",2500); setP("resonance",0.7f);
-            setP("attack",0.001f); setP("decay",1.5f); setP("sustain",0.1f); setP("release",2.5f);
-            setP("revSize",0.9f); setP("revMix",0.7f);
-            break;
-        case 11:
-            setP("osc1wave",4); setP("osc1lvl",0.5f);
-            setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",12);
-            setP("osc3wave",4); setP("osc3lvl",0.3f); setP("osc3det",19);
-            setP("fmamt",0.25f); setP("ringamt",0.3f);
-            setP("cutoff",1800); setP("resonance",0.6f);
-            setP("attack",0.001f); setP("decay",2.0f); setP("sustain",0.15f); setP("release",3.0f);
-            setP("revSize",0.95f); setP("revMix",0.8f);
-            break;
-        case 12:
-            setP("osc1wave",4); setP("osc1lvl",0.45f);
-            setP("osc2wave",0); setP("osc2lvl",0.35f); setP("osc2det",-12);
-            setP("sublvl",0.6f); setP("fmamt",0.4f);
-            setP("cutoff",900); setP("resonance",0.75f);
-            setP("attack",0.002f); setP("decay",2.5f); setP("sustain",0.2f); setP("release",3.5f);
-            setP("revSize",0.95f); setP("revMix",0.85f);
-            break;
-        case 13:
-            setP("osc1wave",1); setP("osc1lvl",0.55f);
-            setP("osc2wave",2); setP("osc2lvl",0.4f); setP("osc2det",12);
-            setP("osc3wave",1); setP("osc3lvl",0.25f); setP("osc3det",-5);
-            setP("unison",3); setP("unisondet",0.4f);
-            setP("cutoff",2200); setP("resonance",0.7f);
-            setP("drive",0.3f);
-            setP("attack",0.005f); setP("release",0.4f);
-            setP("revMix",0.35f);
-            break;
-        case 14:
-            setP("osc1wave",1); setP("osc1lvl",0.6f);
-            setP("osc2wave",4); setP("osc2lvl",0.4f); setP("osc2det",-7);
-            setP("fmamt",0.35f); setP("ringamt",0.25f);
-            setP("cutoff",700); setP("resonance",0.85f);
-            setP("drive",0.6f);
-            setP("attack",0.01f); setP("release",0.8f);
-            setP("delayMix",0.35f); setP("delayFb",0.5f);
-            break;
-        case 15:
-            setP("osc1wave",0); setP("osc1lvl",0.5f);
-            setP("osc2wave",1); setP("osc2lvl",0.3f); setP("osc2det",7);
-            setP("unison",5); setP("unisondet",0.5f);
-            setP("cutoff",1500); setP("resonance",0.6f);
-            setP("lforate",5.0f); setP("lfodepth",0.25f); setP("lfotarget",0);
-            setP("attack",0.02f); setP("release",0.6f);
-            setP("revMix",0.6f);
-            break;
-        case 16:
-            setP("osc1wave",2); setP("osc1lvl",0.4f);
-            setP("osc2wave",1); setP("osc2lvl",0.35f); setP("osc2det",12);
-            setP("osc3wave",2); setP("osc3lvl",0.35f); setP("osc3det",19);
-            setP("sublvl",0.7f);
-            setP("cutoff",1600); setP("resonance",0.5f);
-            setP("attack",0.05f); setP("release",1.2f);
-            setP("revSize",0.9f); setP("revMix",0.6f);
-            break;
-        case 17:
-            setP("osc1wave",1); setP("osc1lvl",0.3f);
-            setP("osc2wave",3); setP("osc2lvl",0.25f);
-            setP("osc3wave",4); setP("osc3lvl",0.25f);
-            setP("unison",7); setP("unisondet",0.9f);
-            setP("cutoff",1100); setP("resonance",0.75f);
-            setP("attack",0.3f); setP("release",2.5f);
-            setP("revSize",0.95f); setP("revMix",0.8f);
-            break;
-        case 18:
-            setP("osc1wave",4); setP("osc1lvl",0.35f);
-            setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",-12);
-            setP("sublvl",0.6f); setP("fmamt",0.3f);
-            setP("cutoff",600); setP("resonance",0.7f);
-            setP("attack",1.2f); setP("release",3.0f);
-            setP("revSize",0.98f); setP("revMix",0.85f);
-            setP("lforate",0.2f); setP("lfodepth",0.4f); setP("lfotarget",1);
-            break;
-        case 19:
-            setP("osc1wave",4); setP("osc1lvl",0.5f);
-            setP("osc2wave",4); setP("osc2lvl",0.3f); setP("osc2det",-12);
-            setP("sublvl",0.8f); setP("fmamt",0.5f);
-            setP("cutoff",500); setP("resonance",0.8f);
-            setP("attack",0.001f); setP("decay",3.0f); setP("sustain",0.05f); setP("release",4.0f);
-            setP("revSize",0.98f); setP("revMix",0.9f);
-            break;
-        case 20:
-            setP("osc1wave",0); setP("osc1lvl",0.6f);
-            setP("osc2wave",3); setP("osc2lvl",0.3f);
-            setP("sublvl",1.0f);
-            setP("cutoff",300); setP("resonance",0.9f);
-            setP("attack",0.001f); setP("decay",0.15f); setP("sustain",0.0f); setP("release",0.2f);
-            setP("drive",0.7f);
-            break;
-        case 21: default: break;
-    }
-}
-
-const juce::String HarmonyOfFlowersProcessor::getProgramName(int index)
-{
-    static const char* names[] = {
-        "Whispers","Scream","Abyss","Ritual","Demon Choir","Static Fear",
-        "Pulse","Metal Screech","Heartbeat","Ghost","Bells of Death",
-        "Dark Bells 1","Dark Bells 2","Gothic Lead","Doom Lead","Requiem Lead",
-        "Cathedral Organ","Choir of Bones","Nightmare Pad","Funeral Bell",
-        "Ritual Drum","Init"
-    };
-    return names[juce::jlimit(0,21,index)];
-}
-
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
-{
-    return new HarmonyOfFlowersProcessor();
-}
+            mix.setSample(ch, s
