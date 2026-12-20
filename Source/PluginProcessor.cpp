@@ -491,4 +491,116 @@ void HarmonyOfFlowersProcessor::setCurrentProgram(int index)
             setP("fmamt",0.25f); setP("ringamt",0.3f);
             setP("cutoff",1800); setP("resonance",0.6f);
             setP("attack",0.001f); setP("decay",2.0f); setP("sustain",0.15f); setP("release",3.0f);
-            setP("revSize",0.95f); setP("rev
+            setP("revSize",0.95f); setP("revMix",0.8f);
+            break;
+
+        case 12: // Dark Bells 2 (низкий колокол)
+            setP("osc1wave",4); setP("osc1lvl",0.45f);
+            setP("osc2wave",0); setP("osc2lvl",0.35f); setP("osc2det",-12);
+            setP("sublvl",0.6f);
+            setP("fmamt",0.4f);
+            setP("cutoff",900); setP("resonance",0.75f);
+            setP("attack",0.002f); setP("decay",2.5f); setP("sustain",0.2f); setP("release",3.5f);
+            setP("revSize",0.95f); setP("revMix",0.85f);
+            break;
+
+        case 13: // Gothic Lead
+            setP("osc1wave",1); setP("osc1lvl",0.55f);
+            setP("osc2wave",2); setP("osc2lvl",0.4f); setP("osc2det",12);
+            setP("osc3wave",1); setP("osc3lvl",0.25f); setP("osc3det",-5);
+            setP("unison",3); setP("unisondet",0.4f);
+            setP("cutoff",2200); setP("resonance",0.7f);
+            setP("drive",0.3f);
+            setP("attack",0.005f); setP("release",0.4f);
+            setP("revMix",0.35f);
+            break;
+
+        case 14: // Doom Lead
+            setP("osc1wave",1); setP("osc1lvl",0.6f);
+            setP("osc2wave",4); setP("osc2lvl",0.4f); setP("osc2det",-7);
+            setP("fmamt",0.35f); setP("ringamt",0.25f);
+            setP("cutoff",700); setP("resonance",0.85f);
+            setP("drive",0.6f);
+            setP("attack",0.01f); setP("release",0.8f);
+            setP("delayMix",0.35f); setP("delayFb",0.5f);
+            break;
+
+        case 15: // Requiem Lead
+            setP("osc1wave",0); setP("osc1lvl",0.5f);
+            setP("osc2wave",1); setP("osc2lvl",0.3f); setP("osc2det",7);
+            setP("unison",5); setP("unisondet",0.5f);
+            setP("cutoff",1500); setP("resonance",0.6f);
+            setP("lforate",5.0f); setP("lfodepth",0.25f); setP("lfotarget",0);
+            setP("attack",0.02f); setP("release",0.6f);
+            setP("revMix",0.6f);
+            break;
+
+        case 16: // Cathedral Organ
+            setP("osc1wave",2); setP("osc1lvl",0.4f);
+            setP("osc2wave",1); setP("osc2lvl",0.35f); setP("osc2det",12);
+            setP("osc3wave",2); setP("osc3lvl",0.35f); setP("osc3det",19);
+            setP("sublvl",0.7f);
+            setP("cutoff",1600); setP("resonance",0.5f);
+            setP("attack",0.05f); setP("release",1.2f);
+            setP("revSize",0.9f); setP("revMix",0.6f);
+            break;
+
+        case 17: // Choir of Bones
+            setP("osc1wave",1); setP("osc1lvl",0.3f);
+            setP("osc2wave",3); setP("osc2lvl",0.25f);
+            setP("osc3wave",4); setP("osc3lvl",0.25f);
+            setP("unison",7); setP("unisondet",0.9f);
+            setP("cutoff",1100); setP("resonance",0.75f);
+            setP("attack",0.3f); setP("release",2.5f);
+            setP("revSize",0.95f); setP("revMix",0.8f);
+            break;
+
+        case 18: // Nightmare Pad
+            setP("osc1wave",4); setP("osc1lvl",0.35f);
+            setP("osc2wave",0); setP("osc2lvl",0.3f); setP("osc2det",-12);
+            setP("sublvl",0.6f); setP("fmamt",0.3f);
+            setP("cutoff",600); setP("resonance",0.7f);
+            setP("attack",1.2f); setP("release",3.0f);
+            setP("revSize",0.98f); setP("revMix",0.85f);
+            setP("lforate",0.2f); setP("lfodepth",0.4f); setP("lfotarget",1);
+            break;
+
+        case 19: // Funeral Bell
+            setP("osc1wave",4); setP("osc1lvl",0.5f);
+            setP("osc2wave",4); setP("osc2lvl",0.3f); setP("osc2det",-12);
+            setP("sublvl",0.8f); setP("fmamt",0.5f);
+            setP("cutoff",500); setP("resonance",0.8f);
+            setP("attack",0.001f); setP("decay",3.0f); setP("sustain",0.05f); setP("release",4.0f);
+            setP("revSize",0.98f); setP("revMix",0.9f);
+            break;
+
+        case 20: // Ritual Drum
+            setP("osc1wave",0); setP("osc1lvl",0.6f);
+            setP("osc2wave",3); setP("osc2lvl",0.3f);
+            setP("sublvl",1.0f);
+            setP("cutoff",300); setP("resonance",0.9f);
+            setP("attack",0.001f); setP("decay",0.15f); setP("sustain",0.0f); setP("release",0.2f);
+            setP("drive",0.7f);
+            break;
+
+        case 21: // Init
+        default: break;
+    }
+}
+
+const juce::String HarmonyOfFlowersProcessor::getProgramName(int index)
+{
+    static const char* names[] = {
+        "Whispers","Scream","Abyss","Ritual","Demon Choir","Static Fear",
+        "Pulse","Metal Screech","Heartbeat","Ghost","Bells of Death",
+        "Dark Bells 1","Dark Bells 2","Gothic Lead","Doom Lead","Requiem Lead",
+        "Cathedral Organ","Choir of Bones","Nightmare Pad","Funeral Bell",
+        "Ritual Drum","Init"
+    };
+    return names[juce::jlimit(0,21,index)];
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new HarmonyOfFlowersProcessor();
+}
