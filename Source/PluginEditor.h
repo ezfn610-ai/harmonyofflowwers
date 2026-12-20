@@ -35,4 +35,7 @@ private:
                     int x, int y, int w, int h);
     void addCombo  (const juce::String& name, const juce::String& id,
                     const juce::StringArray& items,
-                    int x, int y, int
+                    int x, int y, int w, int h);
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HarmonyOfFlowersEditor)
+};
