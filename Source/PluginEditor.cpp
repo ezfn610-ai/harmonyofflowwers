@@ -1,22 +1,22 @@
 #include "PluginEditor.h"
 #include <cmath>
 
-struct AsylumLookAndFeel : juce::LookAndFeel_V4
+struct FlextrikLookAndFeel : juce::LookAndFeel_V4
 {
-    AsylumLookAndFeel()
+    FlextrikLookAndFeel()
     {
-        setColour (juce::Slider::rotarySliderFillColourId, juce::Colour (0xff5a2e2a));
-        setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff14110f));
-        setColour (juce::Slider::thumbColourId, juce::Colour (0xff8a5a4e));
-        setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xffb8a89a));
-        setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff0a0908));
-        setColour (juce::Slider::textBoxOutlineColourId, juce::Colour (0xff3a2a24));
-        setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff120e0c));
-        setColour (juce::ComboBox::textColourId, juce::Colour (0xffb8a89a));
-        setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff4a2e26));
-        setColour (juce::ToggleButton::textColourId, juce::Colour (0xffb8a89a));
-        setColour (juce::ToggleButton::tickColourId, juce::Colour (0xff8a2a22));
-        setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff3a2a24));
+        setColour (juce::Slider::rotarySliderFillColourId, juce::Colour (0xff8a2a22));
+        setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff0d0d0d));
+        setColour (juce::Slider::thumbColourId, juce::Colour (0xffc8c8c8));
+        setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xffd8d8d8));
+        setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff050505));
+        setColour (juce::Slider::textBoxOutlineColourId, juce::Colour (0xff3a3a3a));
+        setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff080808));
+        setColour (juce::ComboBox::textColourId, juce::Colour (0xffd0d0d0));
+        setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff6a6a6a));
+        setColour (juce::ToggleButton::textColourId, juce::Colour (0xffd0d0d0));
+        setColour (juce::ToggleButton::tickColourId, juce::Colour (0xffa01e18));
+        setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff333333));
     }
 
     void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height,
@@ -28,110 +28,93 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
         auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
         auto angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
 
-        g.setColour (juce::Colour (0xbb000000));
-        g.fillEllipse (bounds.translated (1.0f, 3.0f).withSizeKeepingCentre (bounds.getWidth() * 1.04f, bounds.getHeight() * 1.02f));
+        g.setColour (juce::Colour (0xcc000000));
+        g.fillEllipse (bounds.translated (1.5f, 3.0f).withSizeKeepingCentre (bounds.getWidth() * 1.05f, bounds.getHeight() * 1.03f));
 
         juce::Path rim;
-        const int segs = 36;
+        const int segs = 40;
         for (int i = 0; i <= segs; ++i) {
             float a = (float)i / (float)segs * juce::MathConstants<float>::twoPi;
-            float jag = 1.0f + 0.05f * std::sin (a * 7.0f) + 0.03f * std::sin (a * 19.0f);
+            float jag = 1.0f + 0.07f * std::sin (a * 9.0f) + 0.04f * std::sin (a * 23.0f);
             auto p = centre + juce::Point<float> (std::cos(a), std::sin(a)) * (radius * jag);
             if (i == 0) rim.startNewSubPath(p); else rim.lineTo(p);
         }
         rim.closeSubPath();
-        g.setColour (juce::Colour (0xff0d0b0a));
+        g.setColour (juce::Colour (0xff0a0a0a));
         g.fillPath (rim);
-        g.setColour (juce::Colour (0xff4a2e26));
-        g.strokePath (rim, juce::PathStrokeType (1.4f));
+        g.setColour (juce::Colour (0xff7a7a7a));
+        g.strokePath (rim, juce::PathStrokeType (1.6f));
 
-        g.setColour (juce::Colour (0xff171210));
+        g.setColour (juce::Colour (0xff141414));
         g.fillEllipse (bounds.reduced (radius * 0.16f));
-        g.setColour (juce::Colour (0xff2e1e18));
+        g.setColour (juce::Colour (0xff3a3a3a));
         g.drawEllipse (bounds.reduced (radius * 0.16f), 1.0f);
 
-        for (int i = 0; i < 12; ++i) {
-            float t = (float)i / 11.0f;
+        for (int i = 0; i < 16; ++i) {
+            float t = (float)i / 15.0f;
             float a = rotaryStartAngle + t * (rotaryEndAngle - rotaryStartAngle);
             auto dir = juce::Point<float> (std::cos (a - juce::MathConstants<float>::halfPi),
                                            std::sin (a - juce::MathConstants<float>::halfPi));
-            auto p1 = centre + dir * (radius * 0.95f);
-            auto p2 = centre + dir * (radius * (i % 3 == 0 ? 1.10f : 1.04f));
-            g.setColour (i % 3 == 0 ? juce::Colour (0xff7a2a22) : juce::Colour (0xff3a2a24));
-            g.drawLine ({p1, p2}, 1.2f);
+            auto p1 = centre + dir * (radius * 0.94f);
+            auto p2 = centre + dir * (radius * (i % 4 == 0 ? 1.12f : 1.05f));
+            g.setColour (i % 4 == 0 ? juce::Colour (0xffa01e18) : juce::Colour (0xff4a4a4a));
+            g.drawLine ({p1, p2}, 1.3f);
         }
 
         juce::Path arc;
         arc.addCentredArc (centre.x, centre.y, radius * 0.80f, radius * 0.80f,
                            0.0f, rotaryStartAngle, angle, true);
-        g.setColour (juce::Colour (0x335a2e2a));
+        g.setColour (juce::Colour (0x44a01e18));
         g.strokePath (arc, juce::PathStrokeType (10.0f));
-        g.setColour (juce::Colour (0xff8a2a22));
+        g.setColour (juce::Colour (0xffb02018));
         g.strokePath (arc, juce::PathStrokeType (3.2f));
 
-        juce::Path star;
-        const int pts = 5;
-        float rOut = radius * 0.40f;
-        for (int i = 0; i < pts; ++i) {
-            float a = juce::MathConstants<float>::twoPi * (float)((i * 2) % pts) / (float)pts - juce::MathConstants<float>::halfPi;
-            auto p = centre + juce::Point<float> (std::cos(a), std::sin(a)) * rOut;
-            if (i == 0) star.startNewSubPath(p); else star.lineTo(p);
-        }
-        star.closeSubPath();
-        g.setColour (juce::Colour (0x665a2e2a));
-        g.strokePath (star, juce::PathStrokeType (1.0f));
+        g.setColour (juce::Colour (0x88a0a0a0));
+        g.drawLine (centre.x - radius * 0.35f, centre.y, centre.x + radius * 0.35f, centre.y, 1.4f);
+        g.drawLine (centre.x, centre.y - radius * 0.25f, centre.x, centre.y + radius * 0.45f, 1.4f);
 
         auto dotX = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * radius * 0.80f;
         auto dotY = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * radius * 0.80f;
-        g.setColour (juce::Colour (0x99000000));
-        g.fillEllipse (dotX - 6.0f, dotY - 5.0f, 12.0f, 12.0f);
-        g.setColour (juce::Colour (0xffd8c8b8));
-        g.fillEllipse (dotX - 4.4f, dotY - 4.4f, 8.8f, 8.8f);
-        g.setColour (juce::Colour (0xff7a1a14));
-        g.fillEllipse (dotX - 2.0f, dotY - 2.0f, 4.0f, 4.0f);
-        g.setColour (juce::Colour (0xff120a08));
-        g.fillEllipse (dotX - 0.8f, dotY - 0.8f, 1.6f, 1.6f);
-
-        g.setColour (juce::Colour (0xaa7a5a4e));
-        g.drawLine (centre.x - 3.0f, centre.y, centre.x + 3.0f, centre.y, 1.2f);
-        g.drawLine (centre.x, centre.y - 2.0f, centre.x, centre.y + 4.0f, 1.2f);
+        g.setColour (juce::Colour (0xcc000000));
+        g.fillEllipse (dotX - 6.5f, dotY - 5.5f, 13.0f, 13.0f);
+        g.setColour (juce::Colour (0xffe0e0e0));
+        g.fillEllipse (dotX - 4.6f, dotY - 4.6f, 9.2f, 9.2f);
+        g.setColour (juce::Colour (0xffb02018));
+        g.fillEllipse (dotX - 2.2f, dotY - 2.2f, 4.4f, 4.4f);
+        g.setColour (juce::Colour (0xff0a0a0a));
+        g.fillEllipse (dotX - 0.9f, dotY - 0.9f, 1.8f, 1.8f);
     }
 
     void drawComboBox (juce::Graphics& g, int width, int height, bool,
                        int, int, int, int, juce::ComboBox&) override
     {
         juce::Path box;
-        box.startNewSubPath (2.0f, 1.0f);
-        box.lineTo ((float)width - 1.0f, 2.0f);
-        box.lineTo ((float)width - 3.0f, (float)height - 1.0f);
-        box.lineTo (1.0f, (float)height - 2.0f);
+        box.startNewSubPath (2.0f, 1.5f);
+        box.lineTo ((float)width - 2.0f, 0.5f);
+        box.lineTo ((float)width - 1.0f, (float)height - 1.5f);
+        box.lineTo (1.0f, (float)height - 0.5f);
         box.closeSubPath();
 
-        g.setColour (juce::Colour (0xff120e0c));
+        g.setColour (juce::Colour (0xff080808));
         g.fillPath (box);
-        g.setColour (juce::Colour (0xff4a2e26));
-        g.strokePath (box, juce::PathStrokeType (1.0f));
+        g.setColour (juce::Colour (0xff6a6a6a));
+        g.strokePath (box, juce::PathStrokeType (1.2f));
 
         juce::Path arrow;
         auto cx = (float)width - 14.0f, cy = (float)height * 0.5f;
-        arrow.startNewSubPath (cx - 4.0f, cy - 3.0f);
-        arrow.lineTo (cx + 4.0f, cy - 1.0f);
-        arrow.lineTo (cx - 1.0f, cy + 4.0f);
-        arrow.closeSubPath();
-        g.setColour (juce::Colour (0xff9a6a5e));
+        arrow.addTriangle (cx - 4.5f, cy - 3.0f, cx + 4.5f, cy - 3.0f, cx, cy + 4.0f);
+        g.setColour (juce::Colour (0xffd0d0d0));
         g.fillPath (arrow);
-        g.setColour (juce::Colour (0xff5a2e2a));
-        g.drawLine (cx - 5.0f, cy - 4.0f, cx + 5.0f, cy + 4.0f, 1.0f);
+        g.setColour (juce::Colour (0xffa01e18));
+        g.drawLine (cx, cy - 5.0f, cx, cy + 4.0f, 1.0f);
 
-        g.setColour (juce::Colour (0xff7a2a22));
-        g.fillEllipse (6.0f, (float)height * 0.5f - 2.0f, 4.5f, 4.5f);
-        g.setColour (juce::Colour (0xffe0d0c0));
-        g.fillEllipse (7.3f, (float)height * 0.5f - 0.7f, 1.8f, 1.8f);
+        g.setColour (juce::Colour (0xff5a5a5a));
+        g.drawLine (5.0f, (float)height * 0.5f - 2.0f, 9.0f, (float)height * 0.5f + 2.0f, 1.0f);
     }
 
     juce::Font getComboBoxFont (juce::ComboBox&) override
     {
-        return juce::Font (juce::FontOptions ("Georgia", 12.0f, juce::Font::plain));
+        return juce::Font (juce::FontOptions ("Georgia", 12.0f, juce::Font::bold));
     }
     juce::Font getLabelFont (juce::Label&) override
     {
@@ -139,128 +122,35 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
     }
 };
 
-static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
+static void drawStencilSkull (juce::Graphics& g, float cx, float cy, float s)
 {
-    const float alpha = 0.22f;
-    const float cx = W * 0.80f;
-    const float top = H * 0.06f;
-
-    auto colMain = juce::Colour (0xff2a1418);
-    auto colHair = juce::Colour (0xff140a0c);
-    auto colSkin = juce::Colour (0xffc8b8b0);
-    auto colDress = juce::Colour (0xff161016);
-    auto colBlood = juce::Colour (0xff8a1a14);
-    auto colEye = juce::Colour (0xffd8c8a8);
-
-    juce::Path hairBack;
-    hairBack.startNewSubPath (cx - 150.0f, top + 120.0f);
-    hairBack.cubicTo (cx - 190.0f, top + 420.0f, cx - 170.0f, H * 0.9f, cx - 130.0f, H);
-    hairBack.lineTo (cx + 130.0f, H);
-    hairBack.cubicTo (cx + 170.0f, H * 0.9f, cx + 190.0f, top + 420.0f, cx + 150.0f, top + 120.0f);
-    hairBack.closeSubPath();
-    g.setColour (colHair.withAlpha (alpha));
-    g.fillPath (hairBack);
-
-    juce::Path dress;
-    dress.startNewSubPath (cx - 90.0f, top + 260.0f);
-    dress.cubicTo (cx - 160.0f, top + 380.0f, cx - 220.0f, H * 0.85f, cx - 260.0f, H);
-    dress.lineTo (cx + 260.0f, H);
-    dress.cubicTo (cx + 220.0f, H * 0.85f, cx + 160.0f, top + 380.0f, cx + 90.0f, top + 260.0f);
-    dress.closeSubPath();
-    g.setColour (colDress.withAlpha (alpha));
-    g.fillPath (dress);
-
-    juce::Path collar;
-    collar.startNewSubPath (cx - 70.0f, top + 250.0f);
-    collar.cubicTo (cx - 30.0f, top + 310.0f, cx + 30.0f, top + 310.0f, cx + 70.0f, top + 250.0f);
-    collar.lineTo (cx + 40.0f, top + 320.0f);
-    collar.lineTo (cx - 40.0f, top + 320.0f);
-    collar.closeSubPath();
-    g.setColour (colMain.withAlpha (alpha * 1.1f));
-    g.fillPath (collar);
-
-    g.setColour (colSkin.withAlpha (alpha * 1.2f));
-    g.fillRect (cx - 22.0f, top + 200.0f, 44.0f, 70.0f);
-
-    juce::Path face;
-    face.addEllipse (cx - 85.0f, top + 70.0f, 170.0f, 190.0f);
-    g.setColour (colSkin.withAlpha (alpha * 1.35f));
-    g.fillPath (face);
-
-    juce::Path fringe;
-    fringe.startNewSubPath (cx - 100.0f, top + 90.0f);
-    fringe.cubicTo (cx - 80.0f, top + 10.0f, cx + 80.0f, top + 10.0f, cx + 100.0f, top + 90.0f);
-    fringe.cubicTo (cx + 60.0f, top + 150.0f, cx + 30.0f, top + 110.0f, cx, top + 170.0f);
-    fringe.cubicTo (cx - 30.0f, top + 110.0f, cx - 60.0f, top + 150.0f, cx - 100.0f, top + 90.0f);
-    fringe.closeSubPath();
-    g.setColour (colHair.withAlpha (alpha * 1.2f));
-    g.fillPath (fringe);
-
-    auto drawEye = [&](float ex, float ey, bool flip)
-    {
-        juce::Path eye;
-        eye.startNewSubPath (ex - 26.0f, ey);
-        eye.quadraticTo (ex, ey - (flip ? 16.0f : 14.0f), ex + 26.0f, ey + (flip ? 2.0f : -2.0f));
-        eye.quadraticTo (ex, ey + 12.0f, ex - 26.0f, ey);
-        eye.closeSubPath();
-        g.setColour (juce::Colour (0xff1a0606).withAlpha (alpha * 1.6f));
-        g.fillPath (eye);
-        g.setColour (colEye.withAlpha (alpha * 2.0f));
-        g.fillEllipse (ex - 6.0f, ey - 5.0f, 12.0f, 12.0f);
-        g.setColour (colBlood.withAlpha (alpha * 2.4f));
-        g.fillEllipse (ex - 2.0f, ey - 2.0f, 4.0f, 4.0f);
-        g.setColour (colBlood.withAlpha (alpha * 1.3f));
-        g.drawLine (ex, ey + 8.0f, ex - 2.0f, ey + 34.0f, 1.8f);
-        g.drawLine (ex + 6.0f, ey + 6.0f, ex + 8.0f, ey + 26.0f, 1.2f);
-    };
-    drawEye (cx - 40.0f, top + 160.0f, false);
-    drawEye (cx + 40.0f, top + 160.0f, true);
-
-    juce::Path mouth;
-    mouth.startNewSubPath (cx - 26.0f, top + 215.0f);
-    mouth.quadraticTo (cx, top + 235.0f, cx + 26.0f, top + 215.0f);
-    g.setColour (juce::Colour (0xff2a0606).withAlpha (alpha * 1.8f));
-    g.strokePath (mouth, juce::PathStrokeType (2.5f));
-
-    g.setColour (colBlood.withAlpha (alpha * 1.4f));
-    g.drawLine (cx - 60.0f, top + 195.0f, cx - 66.0f, top + 280.0f, 2.0f);
-    g.drawLine (cx + 62.0f, top + 200.0f, cx + 70.0f, top + 300.0f, 1.6f);
-
-    g.setColour (colMain.withAlpha (alpha * 1.6f));
-    g.drawLine (cx, top + 330.0f, cx, top + 400.0f, 3.0f);
-    g.drawLine (cx - 18.0f, top + 355.0f, cx + 18.0f, top + 355.0f, 3.0f);
-
-    g.setColour (juce::Colour (0xff6a5a4e).withAlpha (alpha * 0.9f));
-    for (int i = 1; i <= 5; ++i) {
-        float r = (float)i * 26.0f;
-        g.drawEllipse (juce::Rectangle<float> (W - 160.0f - r, 70.0f - r, r * 2.0f, r * 2.0f), 0.8f);
-    }
-    for (int i = 0; i < 6; ++i) {
-        float a = (float)i * juce::MathConstants<float>::pi / 5.0f;
-        g.drawLine (W - 160.0f, 70.0f,
-                    W - 160.0f + std::cos(a) * 140.0f, 70.0f + std::sin(a) * 140.0f, 0.8f);
-    }
+    g.setColour (juce::Colour (0xffd0d0d0));
+    g.fillEllipse (cx - s, cy - s * 1.1f, s * 2.0f, s * 1.9f);
+    g.setColour (juce::Colour (0xff0a0a0a));
+    g.fillEllipse (cx - s * 0.65f, cy - s * 0.45f, s * 0.55f, s * 0.55f);
+    g.fillEllipse (cx + s * 0.10f, cy - s * 0.45f, s * 0.55f, s * 0.55f);
+    g.fillRect (cx - s * 0.22f, cy + s * 0.35f, s * 0.44f, s * 0.65f);
 }
 
 HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     : AudioProcessorEditor (&p), proc (p)
 {
-    setSize (1000, 820);
+    setSize (1020, 860);
     setResizable (true, true);
-    setLookAndFeel (new AsylumLookAndFeel());
+    setLookAndFeel (new FlextrikLookAndFeel());
 
     titleLabel.setText ("H A R M O N Y   O F   F L O W E R S", juce::dontSendNotification);
     titleLabel.setFont (juce::Font (juce::FontOptions ("Times New Roman", 26.0f, juce::Font::bold)));
-    titleLabel.setColour (juce::Label::textColourId, juce::Colour (0xffc8b8a8));
+    titleLabel.setColour (juce::Label::textColourId, juce::Colour (0xffe0e0e0));
     titleLabel.setJustificationType (juce::Justification::centredLeft);
-    titleLabel.setBounds (30, 14, 520, 34);
+    titleLabel.setBounds (30, 14, 540, 34);
     addAndMakeVisible (titleLabel);
 
-    subTitleLabel.setText ("// PSYCH WARD  //  DO NOT TRUST THE FLOWERS", juce::dontSendNotification);
+    subTitleLabel.setText ("// THREE TOWER / ASYLUM RACK  //", juce::dontSendNotification);
     subTitleLabel.setFont (juce::Font (juce::FontOptions ("Georgia", 11.0f, juce::Font::italic)));
-    subTitleLabel.setColour (juce::Label::textColourId, juce::Colour (0xff8a2a22));
+    subTitleLabel.setColour (juce::Label::textColourId, juce::Colour (0xffa01e18));
     subTitleLabel.setJustificationType (juce::Justification::centredLeft);
-    subTitleLabel.setBounds (32, 46, 460, 16);
+    subTitleLabel.setBounds (32, 46, 480, 16);
     addAndMakeVisible (subTitleLabel);
 
     presetBox.addItemList({"Whispers","Scream","Abyss","Ritual",
@@ -271,70 +161,73 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
                            "Cathedral Organ","Choir of Bones","Nightmare Pad",
                            "Funeral Bell","Ritual Drum","Init"}, 1);
     presetBox.setSelectedId (proc.getCurrentProgram() + 1, juce::dontSendNotification);
-    presetBox.setBounds (540, 22, 260, 30);
+    presetBox.setBounds (640, 16, 300, 28);
     presetBox.onChange = [this]{ proc.setCurrentProgram (presetBox.getSelectedItemIndex()); };
     addAndMakeVisible (presetBox);
 
-    addCombo  ("OSC 1", "osc1wave", {"Sine","Saw","Square","Noise","DarkFM"}, 30, 112, 140, 26);
-    addSlider ("Lvl",   "osc1lvl",  30, 146, 140, 68);
+    // === ВЕРХНИЙ РЯД ТУМБЛЕРОВ ===
+    addToggle ("Sub",   "subOn",    30,  76, 74, 20);
+    addToggle ("FM",    "fmOn",     110, 76, 74, 20);
+    addToggle ("Ring",  "ringOn",   190, 76, 74, 20);
+    addToggle ("Uni",   "unisonOn", 270, 76, 74, 20);
+    addToggle ("Dist",  "distOn",   350, 76, 74, 20);
+    addToggle ("Bit",   "bitOn",    430, 76, 74, 20);
+    addToggle ("Delay", "delayOn",  510, 76, 74, 20);
+    addToggle ("Rev",   "reverbOn", 590, 76, 74, 20);
 
-    addCombo  ("OSC 2", "osc2wave", {"Sine","Saw","Square","Noise","DarkFM"}, 190, 112, 140, 26);
-    addSlider ("Lvl",   "osc2lvl",  190, 146, 68, 68);
-    addSlider ("Det",   "osc2det",  258, 146, 68, 68);
+    // === КОЛОНКА 1: OSC / MOD (x 18..330) ===
+    addCombo  ("OSC 1", "osc1wave", {"Sine","Saw","Square","Noise","DarkFM"}, 30, 130, 130, 24);
+    addSlider ("Lvl",   "osc1lvl",  30, 162, 130, 64);
 
-    addCombo  ("OSC 3", "osc3wave", {"Sine","Saw","Square","Noise","DarkFM"}, 350, 112, 140, 26);
-    addSlider ("Lvl",   "osc3lvl",  350, 146, 68, 68);
-    addSlider ("Det",   "osc3det",  418, 146, 68, 68);
+    addCombo  ("OSC 2", "osc2wave", {"Sine","Saw","Square","Noise","DarkFM"}, 176, 130, 130, 24);
+    addSlider ("Lvl",   "osc2lvl",  176, 162, 62, 64);
+    addSlider ("Det",   "osc2det",  240, 162, 62, 64);
 
-    addSlider ("Sub",   "sublvl",   506, 146, 68, 68);
+    addCombo  ("OSC 3", "osc3wave", {"Sine","Saw","Square","Noise","DarkFM"}, 30, 256, 130, 24);
+    addSlider ("Lvl",   "osc3lvl",  30, 288, 62, 64);
+    addSlider ("Det",   "osc3det",  96, 288, 62, 64);
+    addSlider ("Sub",   "sublvl",   176, 288, 62, 64);
 
-    addSlider ("FM",      "fmamt",     30, 264, 100, 68);
-    addSlider ("Ring",    "ringamt",   140, 264, 100, 68);
-    addSlider ("Unison",  "unison",    250, 264, 100, 68);
-    addSlider ("Uni Det", "unisondet", 360, 264, 100, 68);
+    addSlider ("FM",      "fmamt",     30,  382, 72, 64);
+    addSlider ("Ring",    "ringamt",   108, 382, 72, 64);
+    addSlider ("Unison",  "unison",    186, 382, 72, 64);
+    addSlider ("Uni Det", "unisondet", 264, 382, 72, 64);
 
-    addToggle ("Sub",   "subOn",    30, 360, 76, 22);
-    addToggle ("FM",    "fmOn",     112, 360, 76, 22);
-    addToggle ("Ring",  "ringOn",   194, 360, 76, 22);
-    addToggle ("Uni",   "unisonOn", 276, 360, 76, 22);
-    addToggle ("Dist",  "distOn",   358, 360, 76, 22);
-    addToggle ("Bit",   "bitOn",    440, 360, 76, 22);
-    addToggle ("Delay", "delayOn",  522, 360, 76, 22);
-    addToggle ("Rev",   "reverbOn", 604, 360, 76, 22);
+    // === КОЛОНКА 2: FILTER / ENV / LFO (x 356..668) ===
+    addSlider ("Cutoff",  "cutoff",    366, 130, 120, 64);
+    addSlider ("Reso",    "resonance", 494, 130, 110, 64);
+    addCombo  ("FiltType","filtertype", {"LP","HP","BP"}, 366, 214, 110, 24);
 
-    addSlider ("Cutoff",  "cutoff",    30, 444, 140, 68);
-    addSlider ("Reso",    "resonance", 190, 444, 120, 68);
-    addCombo  ("FiltType","filtertype", {"LP","HP","BP"}, 330, 474, 110, 26);
+    addSlider ("A", "attack",  366, 300, 66, 64);
+    addSlider ("D", "decay",   438, 300, 66, 64);
+    addSlider ("S", "sustain", 510, 300, 66, 64);
+    addSlider ("R", "release", 582, 300, 66, 64);
 
-    addSlider ("A", "attack",  30, 562, 80, 68);
-    addSlider ("D", "decay",   116, 562, 80, 68);
-    addSlider ("S", "sustain", 202, 562, 80, 68);
-    addSlider ("R", "release", 288, 562, 80, 68);
+    addSlider ("LFO Rate",  "lforate",  366, 422, 100, 64);
+    addSlider ("LFO Depth", "lfodepth", 478, 422, 100, 64);
+    addCombo  ("LFO Tgt",   "lfotarget", {"Pitch","Filter","Amp","FM"}, 366, 514, 110, 24);
+    addCombo  ("LFO Shp",   "lfoshape",  {"Sin","Tri","Saw","Sqr"}, 486, 514, 110, 24);
 
-    addSlider ("LFO Rate",  "lforate",  400, 562, 90, 68);
-    addSlider ("LFO Depth", "lfodepth", 500, 562, 90, 68);
-    addCombo  ("LFO Tgt",   "lfotarget", {"Pitch","Filter","Amp","FM"}, 610, 592, 110, 26);
-    addCombo  ("LFO Shp",   "lfoshape",  {"Sin","Tri","Saw","Sqr"}, 730, 592, 110, 26);
+    // === КОЛОНКА 3: FX / MASTER (x 692..1002) ===
+    addSlider ("Drive",    "drive",     702, 130, 90, 64);
+    addCombo  ("DistType", "driveType", {"Hard","Fold","Tanh"}, 798, 158, 90, 24);
+    addSlider ("Bits",     "bits",      900, 130, 86, 64);
+    addSlider ("DownS",    "downsample",702, 236, 86, 64);
+    addSlider ("BitMix",   "bitmix",    798, 236, 86, 64);
+    addSlider ("Oct",      "octave",    900, 236, 86, 64);
 
-    addSlider ("Drive",    "drive",     30, 694, 96, 68);
-    addCombo  ("DistType", "driveType", {"Hard","Fold","Tanh"}, 136, 724, 96, 26);
-    addSlider ("Bits",     "bits",      246, 694, 90, 68);
-    addSlider ("DownS",    "downsample",342, 694, 90, 68);
-    addSlider ("BitMix",   "bitmix",    438, 694, 90, 68);
+    addSlider ("D.Time", "delayTime", 702, 344, 86, 64);
+    addSlider ("D.Fb",   "delayFb",   798, 344, 86, 64);
+    addSlider ("D.Mix",  "delayMix",  900, 344, 86, 64);
 
-    addSlider ("D.Time", "delayTime",   30, 780, 90, 58);
-    addSlider ("D.Fb",   "delayFb",     128, 780, 90, 58);
-    addSlider ("D.Mix",  "delayMix",    226, 780, 90, 58);
+    addSlider ("R.Size", "revSize", 702, 452, 86, 64);
+    addSlider ("R.Damp", "revDamp", 798, 452, 86, 64);
+    addSlider ("R.Mix",  "revMix",  900, 452, 86, 64);
 
-    addSlider ("R.Size", "revSize",     340, 780, 90, 58);
-    addSlider ("R.Damp", "revDamp",     438, 780, 90, 58);
-    addSlider ("R.Mix",  "revMix",      536, 780, 90, 58);
-
-    addSlider ("Vol",    "volume",      660, 780, 84, 58);
-    addSlider ("Vel",    "velSens",     746, 780, 70, 58);
-    addSlider ("MDrv",   "masterDrive", 818, 780, 70, 58);
-    addSlider ("Width",  "width",       890, 780, 70, 58);
-    addSlider ("Oct",    "octave",      30, 780, 70, 58);
+    addSlider ("Vol",   "volume",      702, 580, 86, 64);
+    addSlider ("Vel",   "velSens",     798, 580, 86, 64);
+    addSlider ("MDrv",  "masterDrive", 900, 580, 86, 64);
+    addSlider ("Width", "width",       798, 680, 86, 64);
 }
 
 HarmonyOfFlowersEditor::~HarmonyOfFlowersEditor()
@@ -346,29 +239,35 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
 {
     const float W = (float)getWidth(), H = (float)getHeight();
 
-    juce::ColourGradient bg (juce::Colour (0xff060504), 0.0f, 0.0f,
-                             juce::Colour (0xff14100e), 0.0f, H, false);
+    juce::ColourGradient bg (juce::Colour (0xff000000), 0.0f, 0.0f,
+                             juce::Colour (0xff101010), 0.0f, H, false);
     g.setGradientFill (bg);
     g.fillAll();
 
-    drawCreepyGothAnimeGirl (g, W, H);
-
-    juce::ColourGradient glow (juce::Colour (0x225a1e18), W * 0.55f, H * 0.3f,
-                               juce::Colour (0x00000000), W * 0.5f, H * 0.95f, true);
-    g.setGradientFill (glow);
-    g.fillRect (getLocalBounds());
-
-    g.setColour (juce::Colour (0x0e8a5a4e));
-    for (int y = 0; y < getHeight(); y += 33) g.drawHorizontalLine (y, 0.0f, W);
-    for (int x = 0; x < getWidth(); x += 47) g.drawVerticalLine (x, 0.0f, H);
-
     juce::Random r;
-    for (int i = 0; i < 60; ++i) {
+    for (int i = 0; i < 2600; ++i) {
+        float x = r.nextFloat() * W;
+        float y = r.nextFloat() * H;
+        float sz = 1.0f + r.nextFloat() * 1.8f;
+        g.setColour (juce::Colour (0x22d0d0d0));
+        g.fillRect (x, y, sz, sz);
+    }
+
+    for (int i = 0; i < 90; ++i) {
         float x1 = r.nextFloat() * W;
         float y1 = r.nextFloat() * H;
-        float len = 10.0f + r.nextFloat() * 40.0f;
-        g.setColour (juce::Colour (0x1e8a5a4e));
-        g.drawLine (x1, y1, x1 + len * (r.nextFloat() - 0.5f), y1 + len * (r.nextFloat() - 0.5f), 0.8f);
+        float len = 15.0f + r.nextFloat() * 70.0f;
+        g.setColour (juce::Colour (0x1ed0d0d0));
+        g.drawLine (x1, y1, x1 + len, y1 + (r.nextFloat() - 0.5f) * 3.0f, 0.8f);
+    }
+
+    for (int i = 0; i < 6; ++i) {
+        float cx = 90.0f + (float)i * 160.0f + r.nextFloat() * 30.0f;
+        float h = 14.0f + r.nextFloat() * 30.0f;
+        g.setColour (juce::Colour (0xaaa01e18));
+        g.drawLine (cx, 64.0f, cx, 64.0f + h, 2.2f);
+        g.setColour (juce::Colour (0xffb02018));
+        g.fillEllipse (cx - 2.4f, 64.0f + h, 4.8f, 7.0f);
     }
 
     juce::ColourGradient vig (juce::Colour (0x00000000), W * 0.5f, H * 0.45f,
@@ -377,87 +276,79 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.fillRect (getLocalBounds());
 
     juce::Path frame;
-    frame.startNewSubPath (2.0f, 4.0f);
-    frame.lineTo (W - 4.0f, 1.0f);
-    frame.lineTo (W - 1.0f, H - 3.0f);
-    frame.lineTo (3.0f, H - 1.0f);
+    frame.startNewSubPath (2.0f, 5.0f);
+    frame.lineTo (W - 5.0f, 1.0f);
+    frame.lineTo (W - 1.0f, H - 4.0f);
+    frame.lineTo (4.0f, H - 1.0f);
     frame.closeSubPath();
-    g.setColour (juce::Colour (0xff3a2a24));
+    g.setColour (juce::Colour (0xff7a7a7a));
     g.strokePath (frame, juce::PathStrokeType (2.4f));
-    g.setColour (juce::Colour (0xff5a2e2a));
+    g.setColour (juce::Colour (0xffa01e18));
     g.strokePath (frame, juce::PathStrokeType (1.0f));
 
-    g.setColour (juce::Colour (0xcc0b0908));
-    g.fillRect (0.0f, 0.0f, W, 68.0f);
-    g.setColour (juce::Colour (0xff4a2e26));
-    g.drawLine (20.0f, 66.0f, W - 20.0f, 67.0f, 1.2f);
-
-    for (int i = 0; i < 5; ++i) {
-        float cx = 80.0f + (float)i * 190.0f + r.nextFloat() * 30.0f;
-        float h = 18.0f + r.nextFloat() * 35.0f;
-        g.setColour (juce::Colour (0xaa5a1410));
-        g.drawLine (cx, 66.0f, cx, 66.0f + h, 2.5f);
-        g.setColour (juce::Colour (0xff8a2a22));
-        g.fillEllipse (cx - 2.5f, 66.0f + h, 5.0f, 7.0f);
-    }
+    g.setColour (juce::Colour (0xcc050505));
+    g.fillRect (0.0f, 0.0f, W, 64.0f);
+    g.setColour (juce::Colour (0xff8a8a8a));
+    g.drawLine (20.0f, 62.0f, W - 20.0f, 63.0f, 1.2f);
 
     auto drawCross = [&](float cx, float cy, float s)
     {
-        g.setColour (juce::Colour (0xff8a5a4e));
-        g.drawLine (cx - s, cy, cx + s, cy, 1.2f);
-        g.drawLine (cx, cy - s * 1.4f, cx, cy + s * 0.6f, 1.2f);
+        g.setColour (juce::Colour (0xffc0c0c0));
+        g.drawLine (cx - s, cy, cx + s, cy, 1.4f);
+        g.drawLine (cx, cy - s * 1.5f, cx, cy + s * 0.7f, 1.4f);
     };
-    drawCross (20.0f, 34.0f, 6.0f);
-    drawCross (W - 20.0f, 34.0f, 6.0f);
+    drawCross (20.0f, 32.0f, 6.0f);
+    drawCross (W - 20.0f, 32.0f, 6.0f);
 
-    auto drawSection = [&](int x, int y, int w, int h, const juce::String& name)
+    // Вертикальные колонки
+    auto drawColumn = [&](int x, int y, int w, int h, const juce::String& name)
     {
         juce::Path p;
-        p.startNewSubPath ((float)x + 2.0f, (float)y + 5.0f);
-        p.lineTo ((float)(x + w) - 6.0f, (float)y + 1.0f);
-        p.lineTo ((float)(x + w) - 1.0f, (float)(y + h) - 4.0f);
-        p.lineTo ((float)x + 4.0f, (float)(y + h) - 1.0f);
+        p.startNewSubPath ((float)x + 3.0f, (float)y + 6.0f);
+        p.lineTo ((float)(x + w) - 7.0f, (float)y + 1.0f);
+        p.lineTo ((float)(x + w) - 1.0f, (float)(y + h) - 5.0f);
+        p.lineTo ((float)x + 5.0f, (float)(y + h) - 1.0f);
         p.closeSubPath();
 
-        g.setColour (juce::Colour (0xbb120e0c));
+        g.setColour (juce::Colour (0xcc080808));
         g.fillPath (p);
-        g.setColour (juce::Colour (0xff3a2a24));
-        g.strokePath (p, juce::PathStrokeType (1.3f));
+        g.setColour (juce::Colour (0xff6a6a6a));
+        g.strokePath (p, juce::PathStrokeType (1.4f));
 
-        auto labelW = (float)juce::jmax (130, (int)name.length() * 9 + 36);
-        auto labelRect = juce::Rectangle<float> ((float)x + 16.0f, (float)y - 10.0f, labelW, 19.0f);
-        g.setColour (juce::Colour (0xff1c1512));
-        g.fillRoundedRectangle (labelRect, 3.0f);
-        g.setColour (juce::Colour (0xff6a2e26));
-        g.drawRoundedRectangle (labelRect, 3.0f, 1.0f);
+        auto labelW = (float)juce::jmax (130, (int)name.length() * 8 + 40);
+        auto labelRect = juce::Rectangle<float> ((float)x + 14.0f, (float)y - 11.0f, labelW, 20.0f);
+        g.setColour (juce::Colour (0xff0a0a0a));
+        g.fillRect (labelRect);
+        g.setColour (juce::Colour (0xff8a8a8a));
+        g.drawRect (labelRect, 1.2f);
 
-        g.setColour (juce::Colour (0xffd8c8b8));
-        g.setFont (juce::Font (juce::FontOptions ("Georgia", 11.0f, juce::Font::italic)));
-        g.drawText (name, labelRect.toNearestInt(), juce::Justification::centred, false);
+        g.setColour (juce::Colour (0xffe0e0e0));
+        g.setFont (juce::Font (juce::FontOptions ("Georgia", 11.0f, juce::Font::bold)));
+        g.drawText (name, labelRect.withTrimmedLeft (22.0f).toNearestInt(), juce::Justification::centredLeft, false);
 
-        auto cx = labelRect.getX() + 9.0f;
-        auto cy = labelRect.getCentreY();
-        g.setColour (juce::Colour (0xffc8b8a8));
-        g.fillEllipse (cx - 3.5f, cy - 4.0f, 7.0f, 6.5f);
-        g.setColour (juce::Colour (0xff120a08));
-        g.fillEllipse (cx - 2.2f, cy - 2.0f, 1.6f, 1.6f);
-        g.fillEllipse (cx + 0.6f, cy - 2.0f, 1.6f, 1.6f);
-        g.fillRect (cx - 0.8f, cy + 1.0f, 1.6f, 2.0f);
+        drawStencilSkull (g, labelRect.getX() + 11.0f, labelRect.getCentreY() - 1.0f, 5.2f);
     };
 
-    drawSection (18, 88,  964, 138, "OSCILLATORS");
-    drawSection (18, 240, 964, 150, "MODULATION & TOGGLES");
-    drawSection (18, 404, 964, 108, "FILTER");
-    drawSection (18, 524, 964, 116, "ENVELOPE & LFO");
-    drawSection (18, 652, 964, 160, "FX CHAIN / MASTER");
+    drawColumn (18,  100, 312, 730, "TOWER I  //  OSC + MOD");
+    drawColumn (356, 100, 312, 730, "TOWER II  //  FILTER + ENV");
+    drawColumn (692, 100, 310, 730, "TOWER III  //  FX + MASTER");
 
-    g.setColour (juce::Colour (0xff6a2e26));
-    g.setFont (juce::Font (juce::FontOptions ("Georgia", 9.0f, juce::Font::italic)));
-    g.drawText ("DELAY",  30,  762, 100, 12, juce::Justification::centredLeft, false);
-    g.drawText ("REVERB", 340, 762, 100, 12, juce::Justification::centredLeft, false);
-    g.drawText ("MASTER", 660, 762, 100, 12, juce::Justification::centredLeft, false);
-    g.drawText ("OCT",    30,  762, 70,  12, juce::Justification::centredLeft, false);
-    g.drawText ("SHE SEES YOU...", W - 200.0f, 48.0f, 180.0f, 14.0f, juce::Justification::centredRight, false);
+    // Подписи блоков внутри колонок
+    g.setColour (juce::Colour (0xffa01e18));
+    g.setFont (juce::Font (juce::FontOptions ("Georgia", 9.0f, juce::Font::bold)));
+    g.drawText ("OSC 1",        30,  112, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("OSC 2",        176, 112, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("OSC 3",        30,  238, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("MODULATION",   30,  364, 140, 12, juce::Justification::centredLeft, false);
+    g.drawText ("FILTER",       366, 112, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("ENVELOPE",     366, 282, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("LFO",          366, 404, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("DIST / BIT",   702, 112, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("DELAY",        702, 326, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("REVERB",       702, 434, 120, 12, juce::Justification::centredLeft, false);
+    g.drawText ("MASTER",       702, 562, 120, 12, juce::Justification::centredLeft, false);
+
+    g.drawText ("SHE SEES YOU...", W - 220.0f, 48.0f, 200.0f, 14.0f, juce::Justification::centredRight, false);
 }
 
 void HarmonyOfFlowersEditor::resized() {}
@@ -472,7 +363,7 @@ void HarmonyOfFlowersEditor::addSlider (const juce::String& name, const juce::St
     addAndMakeVisible (s->slider);
 
     s->label.setText (name, juce::dontSendNotification);
-    s->label.setColour (juce::Label::textColourId, juce::Colour (0xff8a6a5e));
+    s->label.setColour (juce::Label::textColourId, juce::Colour (0xff9a9a9a));
     s->label.setJustificationType (juce::Justification::centred);
     s->label.setBounds (x, y - 14, w, 14);
     addAndMakeVisible (s->label);
@@ -492,7 +383,7 @@ void HarmonyOfFlowersEditor::addCombo (const juce::String& name, const juce::Str
     addAndMakeVisible (c->combo);
 
     c->label.setText (name, juce::dontSendNotification);
-    c->label.setColour (juce::Label::textColourId, juce::Colour (0xff8a6a5e));
+    c->label.setColour (juce::Label::textColourId, juce::Colour (0xff9a9a9a));
     c->label.setJustificationType (juce::Justification::centred);
     c->label.setBounds (x, y - 14, w, 14);
     addAndMakeVisible (c->label);
@@ -507,9 +398,9 @@ void HarmonyOfFlowersEditor::addToggle (const juce::String& name, const juce::St
 {
     auto t = std::make_unique<T>();
     t->button.setButtonText (name);
-    t->button.setColour (juce::ToggleButton::textColourId, juce::Colour (0xffb8a89a));
-    t->button.setColour (juce::ToggleButton::tickColourId, juce::Colour (0xff8a2a22));
-    t->button.setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff3a2a24));
+    t->button.setColour (juce::ToggleButton::textColourId, juce::Colour (0xffd0d0d0));
+    t->button.setColour (juce::ToggleButton::tickColourId, juce::Colour (0xffa01e18));
+    t->button.setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff3a3a3a));
     t->button.setBounds (x, y, w, h);
     addAndMakeVisible (t->button);
 
