@@ -4,7 +4,6 @@ project(HarmonyOfFlowers VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# GitHub Actions автоматически клонирует JUCE в эту папку
 add_subdirectory(JUCE)
 
 juce_add_plugin(HarmonyOfFlowers
@@ -19,11 +18,18 @@ juce_add_plugin(HarmonyOfFlowers
     PLUGIN_CODE HwFl
     FORMATS VST3
     PRODUCT_NAME "HarmonyOfFlowers"
-) juce_generate_juce_header(HarmonyOfFlowers)
+)
+
+juce_generate_juce_header(HarmonyOfFlowers)
 
 target_sources(HarmonyOfFlowers PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
+)
+
+target_include_directories(HarmonyOfFlowers PRIVATE
+    ${CMAKE_CURRENT_BINARY_DIR}/JuceHeader
+    Source
 )
 
 target_compile_definitions(HarmonyOfFlowers PUBLIC
