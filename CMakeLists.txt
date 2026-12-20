@@ -19,7 +19,7 @@ juce_add_plugin(HarmonyOfFlowers
     PLUGIN_CODE HwFl
     FORMATS VST3
     PRODUCT_NAME "HarmonyOfFlowers"
-)
+) juce_generate_juce_header(HarmonyOfFlowers)
 
 target_sources(HarmonyOfFlowers PRIVATE
     Source/PluginProcessor.cpp
