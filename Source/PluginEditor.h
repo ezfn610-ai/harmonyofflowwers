@@ -1,79 +1,58 @@
 #pragma once
 #include <JuceHeader.h>
+#include "PluginProcessor.h"
 
-class DarkKnob : public juce::Slider
+class HarmonyOfFlowersEditor : public juce::AudioProcessorEditor,
+                               private juce::Timer
 {
 public:
-    DarkKnob()
-    {
-        setSliderStyle(RotaryHorizontalVerticalDrag);
-        setTextBoxStyle(NoTextBox, false, 0, 0);
-    }
+    HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor&);
+    ~HarmonyOfFlowersEditor() override;
 
-    void paint(juce::Graphics& g) override
-    {
-        auto bounds = getLocalBounds().toFloat();
-        auto radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) / 2.0f;
-
-        // фон крутилки
-        g.setColour(juce::Colour::fromRGB(20, 20, 22));
-        g.fillEllipse(bounds);
-
-        // красная индикация
-        float angle = juce::jmap<float>(getValue(), getRange().getStart(), getRange().getEnd(),
-                                        -juce::MathConstants<float>::pi * 0.75f,
-                                         juce::MathConstants<float>::pi * 0.75f);
-
-        juce::Point<float> center(bounds.getCentreX(), bounds.getCentreY());
-        juce::Point<float> indicator(center.x + radius * 0.7f * std::cos(angle),
-                                     center.y + radius * 0.7f * std::sin(angle));
-
-        g.setColour(juce::Colour::fromRGB(140, 30, 30)); // тусклый красный
-        g.drawLine(center.x, center.y, indicator.x, indicator.y, 3.0f);
-    }
-};
-
-class MurkCoreAudioProcessorEditor  : public juce::AudioProcessorEditor
-{
-public:
-    MurkCoreAudioProcessorEditor (juce::AudioProcessor& p)
-        : AudioProcessorEditor (&p)
-    {
-        addAndMakeVisible(knob1);
-        addAndMakeVisible(knob2);
-        addAndMakeVisible(knob3);
-
-        setSize (500, 300);
-    }
-
-    void paint (juce::Graphics& g) override
-    {
-        // фон
-        g.fillAll(juce::Colour::fromRGB(10, 10, 12));
-
-        // текстура "пепла"
-        g.setColour(juce::Colour::fromRGB(18, 18, 22));
-        for (int i = 0; i < getWidth(); i += 4)
-            g.drawVerticalLine(i, 0.0f, (float)getHeight());
-
-        // тусклые красные индикаторы
-        g.setColour(juce::Colour::fromRGB(120, 20, 20));
-        g.fillEllipse(20, 20, 8, 8);
-        g.fillEllipse(getWidth() - 30, 20, 8, 8);
-
-        // заголовок
-        g.setColour(juce::Colours::lightgrey);
-        g.setFont(28.0f);
-        g.drawText("MURKCORE SYNTH", 0, 10, getWidth(), 40, juce::Justification::centred);
-    }
-
-    void resized() override
-    {
-        knob1.setBounds(50, 120, 100, 100);
-        knob2.setBounds(200, 120, 100, 100);
-        knob3.setBounds(350, 120, 100, 100);
-    }
+    void paint (juce::Graphics&) override;
+    void resized() override;
 
 private:
-    DarkKnob knob1, knob2, knob3;
+    HarmonyOfFlowersProcessor& proc;
+
+    struct S {
+        juce::Slider slider;
+        juce::Label label;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att;
+    };
+    struct C {
+        juce::ComboBox combo;
+        juce::Label label;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> att;
+    };
+    struct T {
+        juce::ToggleButton button;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> att;
+    };
+    struct Drop {
+        float x = 0.0f;
+        float y = 0.0f;
+        float speed = 0.0f;
+        float len = 0.0f;
+        float size = 0.0f;
+    };
+
+    std::vector<std::unique_ptr<S>> sliders;
+    std::vector<std::unique_ptr<C>> combos;
+    std::vector<std::unique_ptr<T>> toggles;
+
+    juce::ComboBox presetBox;
+    juce::Label titleLabel;
+    juce::Label subTitleLabel;
+
+    std::vector<Drop> drops;
+    void timerCallback() override;
+    void initDrops();
+    void drawDrops (juce::Graphics& g, float W, float H);
+
+    void addSlider (const juce::String& name, const juce::String& id, int x, int y, int w, int h);
+    void addCombo  (const juce::String& name, const juce::String& id, const juce::StringArray& items, int x, int y, int w, int h);
+    void addToggle (const juce::String& name, const juce::String& id, int x, int y, int w, int h);
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HarmonyOfFlowersEditor)
 };
