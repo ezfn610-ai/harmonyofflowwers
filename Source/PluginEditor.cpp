@@ -458,4 +458,63 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.drawText ("REVERB", 340, 762, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("MASTER", 660, 762, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("OCT",    30,  762, 70,  12, juce::Justification::centredLeft, false);
-    g.drawText ("SHE SEES YOU...", W - 200, 48,
+    g.drawText ("SHE SEES YOU...", W - 200, 48, 180, 14, juce::Justification::centredRight, false);
+}
+
+void HarmonyOfFlowersEditor::resized() {}
+
+void HarmonyOfFlowersEditor::addSlider (const juce::String& name, const juce::String& id,
+                                        int x, int y, int w, int h)
+{
+    auto s = std::make_unique<S>();
+    s->slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    s->slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, w, 16);
+    s->slider.setBounds (x, y, w, h);
+    addAndMakeVisible (s->slider);
+
+    s->label.setText (name, juce::dontSendNotification);
+    s->label.setColour (juce::Label::textColourId, juce::Colour (0xff8a6a5e));
+    s->label.setJustificationType (juce::Justification::centred);
+    s->label.setBounds (x, y - 14, w, 14);
+    addAndMakeVisible (s->label);
+
+    s->att = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
+        proc.apvts, id, s->slider);
+    sliders.push_back (std::move (s));
+}
+
+void HarmonyOfFlowersEditor::addCombo (const juce::String& name, const juce::String& id,
+                                       const juce::StringArray& items,
+                                       int x, int y, int w, int h)
+{
+    auto c = std::make_unique<C>();
+    c->combo.addItemList (items, 1);
+    c->combo.setBounds (x, y, w, h);
+    addAndMakeVisible (c->combo);
+
+    c->label.setText (name, juce::dontSendNotification);
+    c->label.setColour (juce::Label::textColourId, juce::Colour (0xff8a6a5e));
+    c->label.setJustificationType (juce::Justification::centred);
+    c->label.setBounds (x, y - 14, w, 14);
+    addAndMakeVisible (c->label);
+
+    c->att = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (
+        proc.apvts, id, c->combo);
+    combos.push_back (std::move (c));
+}
+
+void HarmonyOfFlowersEditor::addToggle (const juce::String& name, const juce::String& id,
+                                        int x, int y, int w, int h)
+{
+    auto t = std::make_unique<T>();
+    t->button.setButtonText (name);
+    t->button.setColour (juce::ToggleButton::textColourId, juce::Colour (0xffb8a89a));
+    t->button.setColour (juce::ToggleButton::tickColourId, juce::Colour (0xff8a2a22));
+    t->button.setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff3a2a24));
+    t->button.setBounds (x, y, w, h);
+    addAndMakeVisible (t->button);
+
+    t->att = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (
+        proc.apvts, id, t->button);
+    toggles.push_back (std::move (t));
+}
