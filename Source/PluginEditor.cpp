@@ -29,15 +29,15 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
         auto angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
 
         g.setColour (juce::Colour (0xbb000000));
-        g.fillEllipse (bounds.translated (1, 3).withSizeKeepingCentre (bounds.getWidth()*1.04f, bounds.getHeight()*1.02f));
+        g.fillEllipse (bounds.translated (1.0f, 3.0f).withSizeKeepingCentre (bounds.getWidth() * 1.04f, bounds.getHeight() * 1.02f));
 
         juce::Path rim;
         const int segs = 36;
         for (int i = 0; i <= segs; ++i) {
-            float a = (float)i / segs * juce::MathConstants<float>::twoPi;
+            float a = (float)i / (float)segs * juce::MathConstants<float>::twoPi;
             float jag = 1.0f + 0.05f * std::sin (a * 7.0f) + 0.03f * std::sin (a * 19.0f);
-            auto p = centre + juce::Point<float> (std::cos(a), std::sin(a)) * radius * jag;
-            if (i==0) rim.startNewSubPath(p); else rim.lineTo(p);
+            auto p = centre + juce::Point<float> (std::cos(a), std::sin(a)) * (radius * jag);
+            if (i == 0) rim.startNewSubPath(p); else rim.lineTo(p);
         }
         rim.closeSubPath();
         g.setColour (juce::Colour (0xff0d0b0a));
@@ -73,7 +73,7 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
         const int pts = 5;
         float rOut = radius * 0.40f;
         for (int i = 0; i < pts; ++i) {
-            float a = juce::MathConstants<float>::twoPi * ((i * 2) % pts) / pts - juce::MathConstants<float>::halfPi;
+            float a = juce::MathConstants<float>::twoPi * (float)((i * 2) % pts) / (float)pts - juce::MathConstants<float>::halfPi;
             auto p = centre + juce::Point<float> (std::cos(a), std::sin(a)) * rOut;
             if (i == 0) star.startNewSubPath(p); else star.lineTo(p);
         }
@@ -101,10 +101,10 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
                        int, int, int, int, juce::ComboBox&) override
     {
         juce::Path box;
-        box.startNewSubPath (2, 1);
-        box.lineTo (width - 1, 2);
-        box.lineTo (width - 3, height - 1);
-        box.lineTo (1, height - 2);
+        box.startNewSubPath (2.0f, 1.0f);
+        box.lineTo ((float)width - 1.0f, 2.0f);
+        box.lineTo ((float)width - 3.0f, (float)height - 1.0f);
+        box.lineTo (1.0f, (float)height - 2.0f);
         box.closeSubPath();
 
         g.setColour (juce::Colour (0xff120e0c));
@@ -114,14 +114,14 @@ struct AsylumLookAndFeel : juce::LookAndFeel_V4
 
         juce::Path arrow;
         auto cx = (float)width - 14.0f, cy = (float)height * 0.5f;
-        arrow.startNewSubPath (cx - 4, cy - 3);
-        arrow.lineTo (cx + 4, cy - 1);
-        arrow.lineTo (cx - 1, cy + 4);
+        arrow.startNewSubPath (cx - 4.0f, cy - 3.0f);
+        arrow.lineTo (cx + 4.0f, cy - 1.0f);
+        arrow.lineTo (cx - 1.0f, cy + 4.0f);
         arrow.closeSubPath();
         g.setColour (juce::Colour (0xff9a6a5e));
         g.fillPath (arrow);
         g.setColour (juce::Colour (0xff5a2e2a));
-        g.drawLine (cx - 5, cy - 4, cx + 5, cy + 4, 1.0f);
+        g.drawLine (cx - 5.0f, cy - 4.0f, cx + 5.0f, cy + 4.0f, 1.0f);
 
         g.setColour (juce::Colour (0xff7a2a22));
         g.fillEllipse (6.0f, (float)height * 0.5f - 2.0f, 4.5f, 4.5f);
@@ -153,45 +153,45 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     auto colEye = juce::Colour (0xffd8c8a8);
 
     juce::Path hairBack;
-    hairBack.startNewSubPath (cx - 150, top + 120);
-    hairBack.cubicTo (cx - 190, top + 420, cx - 170, H * 0.9f, cx - 130, H);
-    hairBack.lineTo (cx + 130, H);
-    hairBack.cubicTo (cx + 170, H * 0.9f, cx + 190, top + 420, cx + 150, top + 120);
+    hairBack.startNewSubPath (cx - 150.0f, top + 120.0f);
+    hairBack.cubicTo (cx - 190.0f, top + 420.0f, cx - 170.0f, H * 0.9f, cx - 130.0f, H);
+    hairBack.lineTo (cx + 130.0f, H);
+    hairBack.cubicTo (cx + 170.0f, H * 0.9f, cx + 190.0f, top + 420.0f, cx + 150.0f, top + 120.0f);
     hairBack.closeSubPath();
     g.setColour (colHair.withAlpha (alpha));
     g.fillPath (hairBack);
 
     juce::Path dress;
-    dress.startNewSubPath (cx - 90, top + 260);
-    dress.cubicTo (cx - 160, top + 380, cx - 220, H * 0.85f, cx - 260, H);
-    dress.lineTo (cx + 260, H);
-    dress.cubicTo (cx + 220, H * 0.85f, cx + 160, top + 380, cx + 90, top + 260);
+    dress.startNewSubPath (cx - 90.0f, top + 260.0f);
+    dress.cubicTo (cx - 160.0f, top + 380.0f, cx - 220.0f, H * 0.85f, cx - 260.0f, H);
+    dress.lineTo (cx + 260.0f, H);
+    dress.cubicTo (cx + 220.0f, H * 0.85f, cx + 160.0f, top + 380.0f, cx + 90.0f, top + 260.0f);
     dress.closeSubPath();
     g.setColour (colDress.withAlpha (alpha));
     g.fillPath (dress);
 
     juce::Path collar;
-    collar.startNewSubPath (cx - 70, top + 250);
-    collar.cubicTo (cx - 30, top + 310, cx + 30, top + 310, cx + 70, top + 250);
-    collar.lineTo (cx + 40, top + 320);
-    collar.lineTo (cx - 40, top + 320);
+    collar.startNewSubPath (cx - 70.0f, top + 250.0f);
+    collar.cubicTo (cx - 30.0f, top + 310.0f, cx + 30.0f, top + 310.0f, cx + 70.0f, top + 250.0f);
+    collar.lineTo (cx + 40.0f, top + 320.0f);
+    collar.lineTo (cx - 40.0f, top + 320.0f);
     collar.closeSubPath();
     g.setColour (colMain.withAlpha (alpha * 1.1f));
     g.fillPath (collar);
 
     g.setColour (colSkin.withAlpha (alpha * 1.2f));
-    g.fillRect (cx - 22, top + 200, 44, 70);
+    g.fillRect (cx - 22.0f, top + 200.0f, 44.0f, 70.0f);
 
     juce::Path face;
-    face.addEllipse (cx - 85, top + 70, 170, 190);
+    face.addEllipse (cx - 85.0f, top + 70.0f, 170.0f, 190.0f);
     g.setColour (colSkin.withAlpha (alpha * 1.35f));
     g.fillPath (face);
 
     juce::Path fringe;
-    fringe.startNewSubPath (cx - 100, top + 90);
-    fringe.cubicTo (cx - 80, top + 10, cx + 80, top + 10, cx + 100, top + 90);
-    fringe.cubicTo (cx + 60, top + 150, cx + 30, top + 110, cx, top + 170);
-    fringe.cubicTo (cx - 30, top + 110, cx - 60, top + 150, cx - 100, top + 90);
+    fringe.startNewSubPath (cx - 100.0f, top + 90.0f);
+    fringe.cubicTo (cx - 80.0f, top + 10.0f, cx + 80.0f, top + 10.0f, cx + 100.0f, top + 90.0f);
+    fringe.cubicTo (cx + 60.0f, top + 150.0f, cx + 30.0f, top + 110.0f, cx, top + 170.0f);
+    fringe.cubicTo (cx - 30.0f, top + 110.0f, cx - 60.0f, top + 150.0f, cx - 100.0f, top + 90.0f);
     fringe.closeSubPath();
     g.setColour (colHair.withAlpha (alpha * 1.2f));
     g.fillPath (fringe);
@@ -199,47 +199,46 @@ static void drawCreepyGothAnimeGirl (juce::Graphics& g, float W, float H)
     auto drawEye = [&](float ex, float ey, bool flip)
     {
         juce::Path eye;
-        eye.startNewSubPath (ex - 26, ey);
-        eye.quadraticTo (ex, ey - (flip ? 16 : 14), ex + 26, ey + (flip ? 2 : -2));
-        eye.quadraticTo (ex, ey + 12, ex - 26, ey);
+        eye.startNewSubPath (ex - 26.0f, ey);
+        eye.quadraticTo (ex, ey - (flip ? 16.0f : 14.0f), ex + 26.0f, ey + (flip ? 2.0f : -2.0f));
+        eye.quadraticTo (ex, ey + 12.0f, ex - 26.0f, ey);
         eye.closeSubPath();
         g.setColour (juce::Colour (0xff1a0606).withAlpha (alpha * 1.6f));
         g.fillPath (eye);
         g.setColour (colEye.withAlpha (alpha * 2.0f));
-        g.fillEllipse (ex - 6, ey - 5, 12, 12);
+        g.fillEllipse (ex - 6.0f, ey - 5.0f, 12.0f, 12.0f);
         g.setColour (colBlood.withAlpha (alpha * 2.4f));
-        g.fillEllipse (ex - 2, ey - 2, 4, 4);
+        g.fillEllipse (ex - 2.0f, ey - 2.0f, 4.0f, 4.0f);
         g.setColour (colBlood.withAlpha (alpha * 1.3f));
-        g.drawLine (ex, ey + 8, ex - 2, ey + 34, 1.8f);
-        g.drawLine (ex + 6, ey + 6, ex + 8, ey + 26, 1.2f);
+        g.drawLine (ex, ey + 8.0f, ex - 2.0f, ey + 34.0f, 1.8f);
+        g.drawLine (ex + 6.0f, ey + 6.0f, ex + 8.0f, ey + 26.0f, 1.2f);
     };
-    drawEye (cx - 40, top + 160, false);
-    drawEye (cx + 40, top + 160, true);
+    drawEye (cx - 40.0f, top + 160.0f, false);
+    drawEye (cx + 40.0f, top + 160.0f, true);
 
     juce::Path mouth;
-    mouth.startNewSubPath (cx - 26, top + 215);
-    mouth.quadraticTo (cx, top + 235, cx + 26, top + 215);
+    mouth.startNewSubPath (cx - 26.0f, top + 215.0f);
+    mouth.quadraticTo (cx, top + 235.0f, cx + 26.0f, top + 215.0f);
     g.setColour (juce::Colour (0xff2a0606).withAlpha (alpha * 1.8f));
     g.strokePath (mouth, juce::PathStrokeType (2.5f));
 
     g.setColour (colBlood.withAlpha (alpha * 1.4f));
-    g.drawLine (cx - 60, top + 195, cx - 66, top + 280, 2.0f);
-    g.drawLine (cx + 62, top + 200, cx + 70, top + 300, 1.6f);
+    g.drawLine (cx - 60.0f, top + 195.0f, cx - 66.0f, top + 280.0f, 2.0f);
+    g.drawLine (cx + 62.0f, top + 200.0f, cx + 70.0f, top + 300.0f, 1.6f);
 
     g.setColour (colMain.withAlpha (alpha * 1.6f));
-    g.drawLine (cx, top + 330, cx, top + 400, 3.0f);
-    g.drawLine (cx - 18, top + 355, cx + 18, top + 355, 3.0f);
+    g.drawLine (cx, top + 330.0f, cx, top + 400.0f, 3.0f);
+    g.drawLine (cx - 18.0f, top + 355.0f, cx + 18.0f, top + 355.0f, 3.0f);
 
-    // Паутина в правом верхнем углу (исправлено: Rectangle<float>)
     g.setColour (juce::Colour (0xff6a5a4e).withAlpha (alpha * 0.9f));
     for (int i = 1; i <= 5; ++i) {
-        float r = i * 26.0f;
-        g.drawEllipse (juce::Rectangle<float> (W - 160 - r, 70 - r, r * 2, r * 2), 0.8f);
+        float r = (float)i * 26.0f;
+        g.drawEllipse (juce::Rectangle<float> (W - 160.0f - r, 70.0f - r, r * 2.0f, r * 2.0f), 0.8f);
     }
     for (int i = 0; i < 6; ++i) {
-        float a = i * juce::MathConstants<float>::pi / 5.0f;
-        g.drawLine (W - 160, 70,
-                    W - 160 + std::cos(a) * 140, 70 + std::sin(a) * 140, 0.8f);
+        float a = (float)i * juce::MathConstants<float>::pi / 5.0f;
+        g.drawLine (W - 160.0f, 70.0f,
+                    W - 160.0f + std::cos(a) * 140.0f, 70.0f + std::sin(a) * 140.0f, 0.8f);
     }
 }
 
@@ -347,8 +346,8 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
 {
     const float W = (float)getWidth(), H = (float)getHeight();
 
-    juce::ColourGradient bg (juce::Colour (0xff060504), 0, 0,
-                             juce::Colour (0xff14100e), 0, H, false);
+    juce::ColourGradient bg (juce::Colour (0xff060504), 0.0f, 0.0f,
+                             juce::Colour (0xff14100e), 0.0f, H, false);
     g.setGradientFill (bg);
     g.fillAll();
 
@@ -367,9 +366,9 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     for (int i = 0; i < 60; ++i) {
         float x1 = r.nextFloat() * W;
         float y1 = r.nextFloat() * H;
-        float len = 10 + r.nextFloat() * 40;
+        float len = 10.0f + r.nextFloat() * 40.0f;
         g.setColour (juce::Colour (0x1e8a5a4e));
-        g.drawLine (x1, y1, x1 + len * (r.nextFloat()-0.5f), y1 + len * (r.nextFloat()-0.5f), 0.8f);
+        g.drawLine (x1, y1, x1 + len * (r.nextFloat() - 0.5f), y1 + len * (r.nextFloat() - 0.5f), 0.8f);
     }
 
     juce::ColourGradient vig (juce::Colour (0x00000000), W * 0.5f, H * 0.45f,
@@ -378,10 +377,10 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.fillRect (getLocalBounds());
 
     juce::Path frame;
-    frame.startNewSubPath (2, 4);
-    frame.lineTo (W - 4, 1);
-    frame.lineTo (W - 1, H - 3);
-    frame.lineTo (3, H - 1);
+    frame.startNewSubPath (2.0f, 4.0f);
+    frame.lineTo (W - 4.0f, 1.0f);
+    frame.lineTo (W - 1.0f, H - 3.0f);
+    frame.lineTo (3.0f, H - 1.0f);
     frame.closeSubPath();
     g.setColour (juce::Colour (0xff3a2a24));
     g.strokePath (frame, juce::PathStrokeType (2.4f));
@@ -389,17 +388,17 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.strokePath (frame, juce::PathStrokeType (1.0f));
 
     g.setColour (juce::Colour (0xcc0b0908));
-    g.fillRect (0, 0, getWidth(), 68);
+    g.fillRect (0.0f, 0.0f, W, 68.0f);
     g.setColour (juce::Colour (0xff4a2e26));
-    g.drawLine (20, 66, W - 20, 67, 1.2f);
+    g.drawLine (20.0f, 66.0f, W - 20.0f, 67.0f, 1.2f);
 
     for (int i = 0; i < 5; ++i) {
-        float cx = 80.0f + i * 190.0f + r.nextFloat()*30.0f;
-        float h = 18.0f + r.nextFloat()*35.0f;
+        float cx = 80.0f + (float)i * 190.0f + r.nextFloat() * 30.0f;
+        float h = 18.0f + r.nextFloat() * 35.0f;
         g.setColour (juce::Colour (0xaa5a1410));
-        g.drawLine (cx, 66, cx, 66 + h, 2.5f);
+        g.drawLine (cx, 66.0f, cx, 66.0f + h, 2.5f);
         g.setColour (juce::Colour (0xff8a2a22));
-        g.fillEllipse (cx - 2.5f, 66 + h, 5.0f, 7.0f);
+        g.fillEllipse (cx - 2.5f, 66.0f + h, 5.0f, 7.0f);
     }
 
     auto drawCross = [&](float cx, float cy, float s)
@@ -414,10 +413,10 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     auto drawSection = [&](int x, int y, int w, int h, const juce::String& name)
     {
         juce::Path p;
-        p.startNewSubPath (x + 2, y + 5);
-        p.lineTo (x + w - 6, y + 1);
-        p.lineTo (x + w - 1, y + h - 4);
-        p.lineTo (x + 4, y + h - 1);
+        p.startNewSubPath ((float)x + 2.0f, (float)y + 5.0f);
+        p.lineTo ((float)(x + w) - 6.0f, (float)y + 1.0f);
+        p.lineTo ((float)(x + w) - 1.0f, (float)(y + h) - 4.0f);
+        p.lineTo ((float)x + 4.0f, (float)(y + h) - 1.0f);
         p.closeSubPath();
 
         g.setColour (juce::Colour (0xbb120e0c));
@@ -425,8 +424,8 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.setColour (juce::Colour (0xff3a2a24));
         g.strokePath (p, juce::PathStrokeType (1.3f));
 
-        auto labelW = juce::jmax (130, (int)name.length() * 9 + 36);
-        auto labelRect = juce::Rectangle<float> ((float)x + 16, (float)y - 10, (float)labelW, 19.0f);
+        auto labelW = (float)juce::jmax (130, (int)name.length() * 9 + 36);
+        auto labelRect = juce::Rectangle<float> ((float)x + 16.0f, (float)y - 10.0f, labelW, 19.0f);
         g.setColour (juce::Colour (0xff1c1512));
         g.fillRoundedRectangle (labelRect, 3.0f);
         g.setColour (juce::Colour (0xff6a2e26));
@@ -458,7 +457,7 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.drawText ("REVERB", 340, 762, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("MASTER", 660, 762, 100, 12, juce::Justification::centredLeft, false);
     g.drawText ("OCT",    30,  762, 70,  12, juce::Justification::centredLeft, false);
-    g.drawText ("SHE SEES YOU...", W - 200, 48, 180, 14, juce::Justification::centredRight, false);
+    g.drawText ("SHE SEES YOU...", W - 200.0f, 48.0f, 180.0f, 14.0f, juce::Justification::centredRight, false);
 }
 
 void HarmonyOfFlowersEditor::resized() {}
