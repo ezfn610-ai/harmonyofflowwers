@@ -18,66 +18,86 @@ struct TombstoneLookAndFeel : juce::LookAndFeel_V4
         setColour (juce::ToggleButton::tickDisabledColourId, juce::Colour (0xff3a322d));
     }
 
+    // Готическая ручка с шипами, пентаграммой и черепом-маркером
     void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height,
                            float sliderPosProportional, float rotaryStartAngle,
                            float rotaryEndAngle, juce::Slider&) override
     {
-        auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (5.0f);
+        auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (6.0f);
         auto centre = bounds.getCentre();
         auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
         auto angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
 
-        g.setColour (juce::Colour (0x99000000));
+        // Тень
+        g.setColour (juce::Colour (0xaa000000));
         g.fillEllipse (bounds.translated (0, 2));
 
-        g.setColour (juce::Colour (0xff120f0d));
+        // Внешний каменный обод
+        g.setColour (juce::Colour (0xff0f0d0c));
         g.fillEllipse (bounds);
         g.setColour (juce::Colour (0xff4a3f38));
-        g.drawEllipse (bounds, 1.2f);
+        g.drawEllipse (bounds, 1.4f);
 
-        g.setColour (juce::Colour (0xff1c1816));
-        g.fillEllipse (bounds.reduced (radius * 0.18f));
-        g.setColour (juce::Colour (0xff3a322d));
-        g.drawEllipse (bounds.reduced (radius * 0.18f), 1.0f);
+        // Внутренний диск
+        g.setColour (juce::Colour (0xff1a1614));
+        g.fillEllipse (bounds.reduced (radius * 0.16f));
+        g.setColour (juce::Colour (0xff2e2723));
+        g.drawEllipse (bounds.reduced (radius * 0.16f), 1.0f);
 
-        // Каменные насечки-кресты вокруг ручки
-        for (int i = 0; i < 11; ++i) {
-            float t = (float)i / 10.0f;
+        // Шипы вокруг ручки (12 острых насечек)
+        for (int i = 0; i < 12; ++i) {
+            float t = (float)i / 11.0f;
             float a = rotaryStartAngle + t * (rotaryEndAngle - rotaryStartAngle);
-            auto p1 = centre + juce::Point<float> (std::cos (a - juce::MathConstants<float>::halfPi),
-                                                   std::sin (a - juce::MathConstants<float>::halfPi)) * (radius * 0.95f);
-            auto p2 = centre + juce::Point<float> (std::cos (a - juce::MathConstants<float>::halfPi),
-                                                   std::sin (a - juce::MathConstants<float>::halfPi)) * (radius * 1.02f);
-            g.setColour (juce::Colour (0xff3a322d));
-            g.drawLine ({p1, p2}, 1.0f);
+            auto dir = juce::Point<float> (std::cos (a - juce::MathConstants<float>::halfPi),
+                                           std::sin (a - juce::MathConstants<float>::halfPi));
+            auto p1 = centre + dir * (radius * 0.94f);
+            auto p2 = centre + dir * (radius * (i % 3 == 0 ? 1.08f : 1.03f));
+            g.setColour (i % 3 == 0 ? juce::Colour (0xff8a7466) : juce::Colour (0xff3a322d));
+            g.drawLine ({p1, p2}, 1.2f);
         }
 
+        // Дуга значения
         juce::Path arc;
-        arc.addCentredArc (centre.x, centre.y, radius * 0.82f, radius * 0.82f,
+        arc.addCentredArc (centre.x, centre.y, radius * 0.80f, radius * 0.80f,
                            0.0f, rotaryStartAngle, angle, true);
-        g.setColour (juce::Colour (0x335c4a40));
-        g.strokePath (arc, juce::PathStrokeType (8.0f));
-        g.setColour (juce::Colour (0xff8a7466));
-        g.strokePath (arc, juce::PathStrokeType (3.2f));
+        g.setColour (juce::Colour (0x336b5a52));
+        g.strokePath (arc, juce::PathStrokeType (9.0f));
+        g.setColour (juce::Colour (0xff9c8a7e));
+        g.strokePath (arc, juce::PathStrokeType (3.0f));
 
-        auto dotX = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * radius * 0.82f;
-        auto dotY = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * radius * 0.82f;
-        g.setColour (juce::Colour (0x55000000));
-        g.fillEllipse (dotX - 4.0f, dotY - 3.0f, 8.0f, 8.0f);
+        // Обратная пентаграмма внутри диска
+        juce::Path star;
+        const int pts = 5;
+        float rOut = radius * 0.40f;
+        for (int i = 0; i < pts; ++i) {
+            float a = juce::MathConstants<float>::twoPi * ((i * 2) % pts) / pts - juce::MathConstants<float>::halfPi;
+            auto p = centre + juce::Point<float> (std::cos (a), std::sin (a)) * rOut;
+            if (i == 0) star.startNewSubPath (p); else star.lineTo (p);
+        }
+        star.closeSubPath();
+        g.setColour (juce::Colour (0x668a7466));
+        g.strokePath (star, juce::PathStrokeType (1.0f));
+
+        // Череп-маркер значения
+        auto dotX = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * radius * 0.80f;
+        auto dotY = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * radius * 0.80f;
+        g.setColour (juce::Colour (0x99000000));
+        g.fillEllipse (dotX - 5.5f, dotY - 4.5f, 11.0f, 11.0f);
         g.setColour (juce::Colour (0xffd8cfc4));
-        g.fillEllipse (dotX - 2.8f, dotY - 2.8f, 5.6f, 5.6f);
+        g.fillEllipse (dotX - 4.0f, dotY - 4.0f, 8.0f, 8.0f);
+        // глазницы
+        g.setColour (juce::Colour (0xff120f0d));
+        g.fillEllipse (dotX - 2.4f, dotY - 1.6f, 1.8f, 1.8f);
+        g.fillEllipse (dotX + 0.6f, dotY - 1.6f, 1.8f, 1.8f);
+        g.fillRect (dotX - 1.0f, dotY + 0.8f, 2.0f, 2.2f);
 
-        g.setColour (juce::Colour (0xff171311));
-        g.fillEllipse (centre.x - radius * 0.40f, centre.y - radius * 0.40f, radius * 0.80f, radius * 0.80f);
-        g.setColour (juce::Colour (0x556b5a52));
-        g.drawEllipse (centre.x - radius * 0.40f, centre.y - radius * 0.40f, radius * 0.80f, radius * 0.80f, 1.0f);
-
-        // Крестовидный маркер в центре
-        g.setColour (juce::Colour (0xff8a7466));
+        // Центральный крест
+        g.setColour (juce::Colour (0xaa8a7466));
         g.drawLine (centre.x - 3.0f, centre.y, centre.x + 3.0f, centre.y, 1.2f);
         g.drawLine (centre.x, centre.y - 4.0f, centre.x, centre.y + 2.0f, 1.2f);
     }
 
+    // Комбобокс с готической стрелкой-копьём
     void drawComboBox (juce::Graphics& g, int width, int height, bool,
                        int, int, int, int, juce::ComboBox&) override
     {
@@ -89,14 +109,19 @@ struct TombstoneLookAndFeel : juce::LookAndFeel_V4
         g.setColour (juce::Colour (0xff4a3f38));
         g.drawRoundedRectangle (bounds.reduced (0.5f), 3.0f, 1.0f);
 
+        // Копьё-стрелка
         juce::Path arrow;
-        auto cx = (float)width - 13.0f, cy = (float)height * 0.5f;
-        arrow.addTriangle (cx - 4.0f, cy - 2.0f, cx + 4.0f, cy - 2.0f, cx, cy + 3.0f);
+        auto cx = (float)width - 14.0f, cy = (float)height * 0.5f;
+        arrow.addTriangle (cx - 4.0f, cy - 3.0f, cx + 4.0f, cy - 3.0f, cx, cy + 4.0f);
         g.setColour (juce::Colour (0xff9c8a7e));
         g.fillPath (arrow);
+        // Перекладина креста
+        g.drawLine (cx, cy - 5.0f, cx, cy + 4.0f, 1.0f);
+        g.drawLine (cx - 2.0f, cy - 1.0f, cx + 2.0f, cy - 1.0f, 1.0f);
 
+        // Точка слева
         g.setColour (juce::Colour (0xff6b5a52));
-        g.fillEllipse (7.0f, (float)height * 0.5f - 1.5f, 3.0f, 3.0f);
+        g.fillEllipse (7.0f, (float)height * 0.5f - 2.0f, 4.0f, 4.0f);
     }
 
     juce::Font getComboBoxFont (juce::ComboBox&) override
@@ -105,14 +130,14 @@ struct TombstoneLookAndFeel : juce::LookAndFeel_V4
     }
     juce::Font getLabelFont (juce::Label&) override
     {
-        return juce::Font (juce::FontOptions ("Georgia", 11.0f, juce::Font::italic));
+        return juce::Font (juce::FontOptions ("Georgia", 10.0f, juce::Font::italic));
     }
 };
 
 HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
     : AudioProcessorEditor (&p), proc (p)
 {
-    setSize (1000, 760);
+    setSize (1000, 820);
     setResizable (true, true);
     setLookAndFeel (new TombstoneLookAndFeel());
 
@@ -137,73 +162,81 @@ HarmonyOfFlowersEditor::HarmonyOfFlowersEditor (HarmonyOfFlowersProcessor& p)
                            "Gothic Lead","Doom Lead","Requiem Lead",
                            "Cathedral Organ","Choir of Bones","Nightmare Pad",
                            "Funeral Bell","Ritual Drum","Init"}, 1);
-    // Синхронизация с текущим пресетом, чтобы не сбрасывалось при сворачивании
     presetBox.setSelectedId (proc.getCurrentProgram() + 1, juce::dontSendNotification);
     presetBox.setBounds (540, 22, 260, 30);
-    presetBox.onChange = [this]{
-        proc.setCurrentProgram (presetBox.getSelectedItemIndex());
-    };
+    presetBox.onChange = [this]{ proc.setCurrentProgram (presetBox.getSelectedItemIndex()); };
     addAndMakeVisible (presetBox);
 
-    addCombo  ("OSC 1",     "osc1wave", {"Sine","Saw","Square","Noise","DarkFM"}, 30, 108, 140, 26);
-    addSlider ("Lvl",       "osc1lvl",  30, 142, 140, 68);
+    // ================= СЕКЦИЯ OSCILLATORS (y 88..226) =================
+    addCombo  ("OSC 1", "osc1wave", {"Sine","Saw","Square","Noise","DarkFM"}, 30, 112, 140, 26);
+    addSlider ("Lvl",   "osc1lvl",  30, 146, 140, 68);
 
-    addCombo  ("OSC 2",     "osc2wave", {"Sine","Saw","Square","Noise","DarkFM"}, 190, 108, 140, 26);
-    addSlider ("Lvl",       "osc2lvl",  190, 142, 68, 68);
-    addSlider ("Det",       "osc2det",  258, 142, 68, 68);
+    addCombo  ("OSC 2", "osc2wave", {"Sine","Saw","Square","Noise","DarkFM"}, 190, 112, 140, 26);
+    addSlider ("Lvl",   "osc2lvl",  190, 146, 68, 68);
+    addSlider ("Det",   "osc2det",  258, 146, 68, 68);
 
-    addCombo  ("OSC 3",     "osc3wave", {"Sine","Saw","Square","Noise","DarkFM"}, 350, 108, 140, 26);
-    addSlider ("Lvl",       "osc3lvl",  350, 142, 68, 68);
-    addSlider ("Det",       "osc3det",  418, 142, 68, 68);
+    addCombo  ("OSC 3", "osc3wave", {"Sine","Saw","Square","Noise","DarkFM"}, 350, 112, 140, 26);
+    addSlider ("Lvl",   "osc3lvl",  350, 146, 68, 68);
+    addSlider ("Det",   "osc3det",  418, 146, 68, 68);
 
-    addSlider ("Sub",     "sublvl",    506, 142, 68, 68);
-    addSlider ("FM",      "fmamt",     30, 236, 96, 68);
-    addSlider ("Ring",    "ringamt",   130, 236, 96, 68);
-    addSlider ("Unison",  "unison",    230, 236, 96, 68);
-    addSlider ("Uni Det", "unisondet", 330, 236, 96, 68);
+    addSlider ("Sub",   "sublvl",   506, 146, 68, 68);
 
-    addToggle ("Sub",   "subOn",    30, 316, 70, 22);
-    addToggle ("FM",    "fmOn",     106, 316, 70, 22);
-    addToggle ("Ring",  "ringOn",   182, 316, 70, 22);
-    addToggle ("Uni",   "unisonOn", 258, 316, 70, 22);
-    addToggle ("Dist",  "distOn",   334, 316, 70, 22);
-    addToggle ("Bit",   "bitOn",    410, 316, 70, 22);
-    addToggle ("Delay", "delayOn",  486, 316, 70, 22);
-    addToggle ("Rev",   "reverbOn", 562, 316, 70, 22);
+    // ================= СЕКЦИЯ MODULATION (y 236..400) =================
+    addSlider ("FM",      "fmamt",     30, 264, 100, 68);
+    addSlider ("Ring",    "ringamt",   140, 264, 100, 68);
+    addSlider ("Unison",  "unison",    250, 264, 100, 68);
+    addSlider ("Uni Det", "unisondet", 360, 264, 100, 68);
 
-    addSlider ("Cutoff",  "cutoff",    30, 360, 140, 68);
-    addSlider ("Reso",    "resonance", 175, 360, 120, 68);
-    addCombo  ("FiltType","filtertype", {"LP","HP","BP"}, 305, 388, 100, 26);
+    // Тумблеры в отдельном ряду, с запасом
+    addToggle ("Sub",   "subOn",    30, 360, 76, 22);
+    addToggle ("FM",    "fmOn",     112, 360, 76, 22);
+    addToggle ("Ring",  "ringOn",   194, 360, 76, 22);
+    addToggle ("Uni",   "unisonOn", 276, 360, 76, 22);
+    addToggle ("Dist",  "distOn",   358, 360, 76, 22);
+    addToggle ("Bit",   "bitOn",    440, 360, 76, 22);
+    addToggle ("Delay", "delayOn",  522, 360, 76, 22);
+    addToggle ("Rev",   "reverbOn", 604, 360, 76, 22);
 
-    addSlider ("A", "attack",  30, 470, 80, 68);
-    addSlider ("D", "decay",   116, 470, 80, 68);
-    addSlider ("S", "sustain", 202, 470, 80, 68);
-    addSlider ("R", "release", 288, 470, 80, 68);
+    // ================= СЕКЦИЯ FILTER (y 420..512) =================
+    addSlider ("Cutoff",  "cutoff",    30, 444, 140, 68);
+    addSlider ("Reso",    "resonance", 190, 444, 120, 68);
+    addCombo  ("FiltType","filtertype", {"LP","HP","BP"}, 330, 474, 110, 26);
 
-    addSlider ("LFO Rate",  "lforate",  400, 470, 90, 68);
-    addSlider ("LFO Depth", "lfodepth", 496, 470, 90, 68);
-    addCombo  ("LFO Tgt",   "lfotarget", {"Pitch","Filter","Amp","FM"}, 596, 498, 100, 26);
-    addCombo  ("LFO Shp",   "lfoshape",  {"Sin","Tri","Saw","Sqr"}, 702, 498, 100, 26);
+    // ================= СЕКЦИЯ ENVELOPE & LFO (y 532..640) =================
+    addSlider ("A", "attack",  30, 562, 80, 68);
+    addSlider ("D", "decay",   116, 562, 80, 68);
+    addSlider ("S", "sustain", 202, 562, 80, 68);
+    addSlider ("R", "release", 288, 562, 80, 68);
 
-    addSlider ("Drive",    "drive",     30, 590, 96, 68);
-    addCombo  ("DistType", "driveType", {"Hard","Fold","Tanh"}, 132, 618, 96, 26);
-    addSlider ("Bits",     "bits",      238, 590, 90, 68);
-    addSlider ("DownS",    "downsample",332, 590, 90, 68);
-    addSlider ("BitMix",   "bitmix",    426, 590, 90, 68);
+    addSlider ("LFO Rate",  "lforate",  400, 562, 90, 68);
+    addSlider ("LFO Depth", "lfodepth", 500, 562, 90, 68);
+    addCombo  ("LFO Tgt",   "lfotarget", {"Pitch","Filter","Amp","FM"}, 610, 592, 110, 26);
+    addCombo  ("LFO Shp",   "lfoshape",  {"Sin","Tri","Saw","Sqr"}, 730, 592, 110, 26);
 
-    addSlider ("D.Time", "delayTime", 30, 690, 96, 68);
-    addSlider ("D.Fb",   "delayFb",   132, 690, 96, 68);
-    addSlider ("D.Mix",  "delayMix",  234, 690, 96, 68);
+    // ================= СЕКЦИЯ FX & MASTER (y 660..810) =================
+    // Верхний ряд FX
+    addSlider ("Drive",    "drive",     30, 694, 96, 68);
+    addCombo  ("DistType", "driveType", {"Hard","Fold","Tanh"}, 136, 724, 96, 26);
+    addSlider ("Bits",     "bits",      246, 694, 90, 68);
+    addSlider ("DownS",    "downsample",342, 694, 90, 68);
+    addSlider ("BitMix",   "bitmix",    438, 694, 90, 68);
 
-    addSlider ("R.Size", "revSize", 336, 690, 96, 68);
-    addSlider ("R.Damp", "revDamp", 438, 690, 96, 68);
-    addSlider ("R.Mix",  "revMix",  540, 690, 96, 68);
+    // Ряд задержки/реверба/мастера
+    addSlider ("D.Time", "delayTime",   30, 780, 90, 58);
+    addSlider ("D.Fb",   "delayFb",     128, 780, 90, 58);
+    addSlider ("D.Mix",  "delayMix",    226, 780, 90, 58);
 
-    addSlider ("Vol",   "volume",      660, 690, 90, 68);
-    addSlider ("Vel",   "velSens",     750, 690, 70, 68);
-    addSlider ("MDrv",  "masterDrive", 824, 690, 70, 68);
-    addSlider ("Width", "width",       898, 690, 70, 68);
-    addSlider ("Oct",   "octave",      30, 600, 70, 68);
+    addSlider ("R.Size", "revSize",     340, 780, 90, 58);
+    addSlider ("R.Damp", "revDamp",     438, 780, 90, 58);
+    addSlider ("R.Mix",  "revMix",      536, 780, 90, 58);
+
+    addSlider ("Vol",    "volume",      660, 780, 84, 58);
+    addSlider ("Vel",    "velSens",     746, 780, 70, 58);
+    addSlider ("MDrv",   "masterDrive", 818, 780, 70, 58);
+    addSlider ("Width",  "width",       890, 780, 70, 58);
+
+    // Oct сдвинут вниз под Drive, чтобы не пересекался
+    addSlider ("Oct", "octave", 30, 780, 70, 58);
 }
 
 HarmonyOfFlowersEditor::~HarmonyOfFlowersEditor()
@@ -215,7 +248,7 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
 {
     const float W = (float)getWidth(), H = (float)getHeight();
 
-    // Каменный тёмный градиент
+    // Каменный градиент
     juce::ColourGradient bg (juce::Colour (0xff080706), 0, 0,
                              juce::Colour (0xff171311), 0, H, false);
     g.setGradientFill (bg);
@@ -227,7 +260,7 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.setGradientFill (glow);
     g.fillRect (getLocalBounds());
 
-    // Трещины-сетка (как швы каменных плит)
+    // Сетка плит
     g.setColour (juce::Colour (0x0c8a7466));
     for (int y = 0; y < getHeight(); y += 40) g.drawHorizontalLine (y, 0.0f, W);
     for (int x = 0; x < getWidth(); x += 40) g.drawVerticalLine (x, 0.0f, H);
@@ -238,7 +271,7 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.setGradientFill (vig);
     g.fillRect (getLocalBounds());
 
-    // Внешняя каменная рамка
+    // Рамка склепа
     g.setColour (juce::Colour (0xff2e2723));
     g.drawRect (getLocalBounds(), 3);
     g.setColour (juce::Colour (0xff4a3f38));
@@ -255,7 +288,7 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0x336b5a52));
     g.drawLine (20, 69, W - 20, 69, 1.0f);
 
-    // Кресты по углам заголовка
+    // Кресты по углам
     auto drawCross = [&](float cx, float cy, float s)
     {
         g.setColour (juce::Colour (0xff8a7466));
@@ -265,9 +298,9 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
     drawCross (20.0f, 35.0f, 6.0f);
     drawCross (W - 20.0f, 35.0f, 6.0f);
 
+    // Секции
     auto drawSection = [&](int x, int y, int w, int h, const juce::String& name)
     {
-        // Каменная плита
         g.setColour (juce::Colour (0xaa120f0d));
         g.fillRoundedRectangle ((float)x, (float)y, (float)w, (float)h, 6.0f);
         g.setColour (juce::Colour (0xff3a322d));
@@ -275,7 +308,6 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.setColour (juce::Colour (0x228a7466));
         g.drawRoundedRectangle ((float)x + 3, (float)y + 3, (float)w - 6, (float)h - 6, 4.0f, 0.8f);
 
-        // Резная табличка
         auto labelW = juce::jmax (130, (int)name.length() * 9 + 34);
         auto labelRect = juce::Rectangle<float> ((float)x + 14, (float)y - 9, (float)labelW, 18.0f);
         g.setColour (juce::Colour (0xff1c1816));
@@ -287,25 +319,26 @@ void HarmonyOfFlowersEditor::paint (juce::Graphics& g)
         g.setFont (juce::Font (juce::FontOptions ("Georgia", 11.0f, juce::Font::italic)));
         g.drawText (name, labelRect.toNearestInt(), juce::Justification::centred, false);
 
-        // Крест слева от надписи
+        // Перевёрнутый крест слева
         auto cx = labelRect.getX() + 8.0f;
         auto cy = labelRect.getCentreY();
         g.setColour (juce::Colour (0xff9c8a7e));
         g.drawLine (cx - 3, cy, cx + 3, cy, 1.0f);
-        g.drawLine (cx, cy - 4, cx, cy + 2, 1.0f);
+        g.drawLine (cx, cy - 2, cx, cy + 4, 1.0f);
     };
 
-    drawSection (18, 88, 964, 138, "OSCILLATORS");
-    drawSection (18, 230, 964, 120, "MODULATION & TOGGLES");
-    drawSection (18, 356, 964, 84,  "FILTER");
-    drawSection (18, 450, 964, 100, "ENVELOPE & LFO");
-    drawSection (18, 560, 964, 190, "FX CHAIN / MASTER");
+    drawSection (18, 88,  964, 138, "OSCILLATORS");
+    drawSection (18, 240, 964, 150, "MODULATION & TOGGLES");
+    drawSection (18, 404, 964, 108, "FILTER");
+    drawSection (18, 524, 964, 116, "ENVELOPE & LFO");
+    drawSection (18, 652, 964, 160, "FX CHAIN / MASTER");
 
     g.setColour (juce::Colour (0xff6b5a52));
     g.setFont (juce::Font (juce::FontOptions ("Georgia", 9.0f, juce::Font::italic)));
-    g.drawText ("DELAY",  30, 670, 100, 12, juce::Justification::centredLeft, false);
-    g.drawText ("REVERB", 340, 670, 100, 12, juce::Justification::centredLeft, false);
-    g.drawText ("MASTER", 660, 670, 100, 12, juce::Justification::centredLeft, false);
+    g.drawText ("DELAY",  30,  762, 100, 12, juce::Justification::centredLeft, false);
+    g.drawText ("REVERB", 340, 762, 100, 12, juce::Justification::centredLeft, false);
+    g.drawText ("MASTER", 660, 762, 100, 12, juce::Justification::centredLeft, false);
+    g.drawText ("OCT",    30,  762, 70,  12, juce::Justification::centredLeft, false);
 }
 
 void HarmonyOfFlowersEditor::resized() {}
