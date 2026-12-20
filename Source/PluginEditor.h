@@ -30,6 +30,7 @@ private:
 
     juce::ComboBox presetBox;
     juce::Label titleLabel;
+    juce::Label subTitleLabel;
 
     void addSlider (const juce::String& name, const juce::String& id,
                     int x, int y, int w, int h);
